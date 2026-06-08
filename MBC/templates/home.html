@@ -1,0 +1,537 @@
+{% extends "base.html" %}
+{% block title %}MBC – Media Broadcast Centre{% endblock %}
+
+{% block sub_nav %}{% endblock %}
+
+{% block head %}
+<style>
+/* ── Page Layout ──────────────────────────────────────────── */
+.page-wrap { max-width: 1300px; margin: 0 auto; padding: 0 20px 100px; }
+
+/* ── Hero Section ─────────────────────────────────────────── */
+.home-hero {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 2px;
+    background: var(--border);
+    margin: 20px 0 2px;
+    border-radius: 8px 8px 0 0;
+    overflow: hidden;
+}
+.hero-main    { grid-column: 1; grid-row: 1 / 3; }
+.hero-mid-top { grid-column: 2; grid-row: 1; }
+.hero-mid-bot { grid-column: 2; grid-row: 2; }
+.hero-rt      { grid-column: 3; grid-row: 1; }
+.hero-rb      { grid-column: 3; grid-row: 2; }
+
+/* ── Card Base ────────────────────────────────────────────── */
+.card-link {
+    display: block; text-decoration: none;
+    height: 100%; background: var(--bg);
+    transition: background var(--trans);
+}
+.card-link:hover { background: #0b0e1c; }
+
+.card-img-wrap { position: relative; overflow: hidden; }
+.card-img-wrap img {
+    width: 100%; display: block; object-fit: cover;
+    background: #111827;
+    transition: transform .4s ease, opacity .25s;
+}
+.card-img-wrap:hover img { transform: scale(1.04); opacity: .92; }
+
+.hero-main .card-img-wrap img      { aspect-ratio: 16/9; min-height: 240px; }
+.hero-mid-top .card-img-wrap img,
+.hero-mid-bot .card-img-wrap img,
+.hero-rt .card-img-wrap img,
+.hero-rb .card-img-wrap img        { aspect-ratio: 16/9; }
+
+/* Breaking badge */
+.breaking-badge {
+    position: absolute; top: 10px; left: 10px;
+    background: var(--red); color: #fff;
+    font-size: .6rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 1px;
+    padding: 3px 8px; border-radius: 2px;
+    display: flex; align-items: center; gap: 5px; z-index: 2;
+}
+.breaking-badge::before {
+    content: ''; width: 6px; height: 6px;
+    border-radius: 50%; background: #fff;
+    animation: blink 1s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+/* Card body */
+.card-body    { padding: 16px 18px 20px; }
+.card-body-sm { padding: 10px 14px 14px; }
+
+.card-cat {
+    display: block; font-size: .6rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 1.2px;
+    color: var(--ac); margin-bottom: 7px;
+}
+.card-title-lg {
+    font-family: var(--serif);
+    font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+    font-weight: 900; line-height: 1.2;
+    color: var(--text); margin: 0 0 10px;
+    transition: color var(--trans);
+}
+.card-title-md {
+    font-size: 1rem; font-weight: 700; line-height: 1.3;
+    color: var(--text); margin: 0 0 7px;
+    transition: color var(--trans);
+}
+.card-title-sm {
+    font-size: .88rem; font-weight: 700; line-height: 1.3;
+    color: var(--text); margin: 0 0 6px;
+    transition: color var(--trans);
+}
+.card-title-xs {
+    font-size: .8rem; font-weight: 700; line-height: 1.3;
+    color: var(--text); margin: 0 0 5px;
+    transition: color var(--trans);
+}
+.card-link:hover .card-title-lg,
+.card-link:hover .card-title-md,
+.card-link:hover .card-title-sm,
+.card-link:hover .card-title-xs { color: var(--ac); }
+
+.card-excerpt {
+    font-size: .85rem; color: var(--text-2); line-height: 1.6;
+    margin: 0 0 10px;
+    display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.card-time {
+    font-size: .67rem; color: var(--text-3);
+    display: flex; align-items: center; gap: 5px;
+    font-family: var(--mono);
+}
+
+/* ── Bottom Strip ─────────────────────────────────────────── */
+.bbc-bottom-strip {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    gap: 2px; background: var(--border); margin-bottom: 2px;
+}
+.strip-card {
+    display: block; text-decoration: none;
+    background: var(--bg); padding: 12px 13px 14px; height: 100%;
+    transition: background var(--trans);
+}
+.strip-card:hover { background: #0b0e1c; }
+.strip-card:hover .card-title-xs { color: var(--ac); }
+.strip-thumb {
+    width: 100%; aspect-ratio: 16/9; object-fit: cover;
+    display: block; background: #111827; margin-bottom: 9px; border-radius: 2px;
+}
+
+/* ── Category Section Header ──────────────────────────────── */
+.cat-section { margin: 52px 0 0; }
+.cat-section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--ac);
+    margin-bottom: 2px;
+}
+.cat-section-header h2 {
+    font-size: .68rem; font-weight: 900; color: var(--text);
+    text-transform: uppercase; letter-spacing: 2.5px; margin: 0;
+    display: flex; align-items: center; gap: 10px;
+}
+.cat-section-header h2 i { color: var(--ac); font-size: .82rem; }
+.cat-section-header a {
+    color: var(--ac); font-size: .7rem; font-weight: 700;
+    display: flex; align-items: center; gap: 5px;
+    transition: opacity var(--trans);
+}
+.cat-section-header a:hover { opacity: .75; }
+
+/* ── BBC 5-Card Layout ────────────────────────────────────── */
+.bbc-layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 2px; background: var(--border); margin-bottom: 2px;
+}
+.bbc-hero      { grid-column: 1; grid-row: 1 / 3; background: var(--bg); }
+.bbc-mid-top   { grid-column: 2; grid-row: 1; background: var(--bg); }
+.bbc-mid-bot   { grid-column: 2; grid-row: 2; background: var(--bg); }
+.bbc-right-top { grid-column: 3; grid-row: 1; background: var(--bg); }
+.bbc-right-bot { grid-column: 3; grid-row: 2; background: var(--bg); }
+
+/* ── List + Trending Section ──────────────────────────────── */
+.list-section {
+    display: grid; grid-template-columns: 2fr 1fr;
+    gap: 2px; background: var(--border); margin-top: 2px;
+}
+.list-panel { background: var(--bg); padding: 22px; }
+.list-panel-header {
+    font-size: .65rem; font-weight: 900; color: var(--text-3);
+    text-transform: uppercase; letter-spacing: 2px;
+    padding-bottom: 12px; border-bottom: 2px solid var(--ac);
+    margin-bottom: 4px; display: flex; align-items: center; gap: 8px;
+}
+.list-panel-header i { color: var(--ac); }
+
+.list-item {
+    display: grid; grid-template-columns: 80px 1fr;
+    gap: 12px; padding: 12px 0;
+    border-top: 1px solid var(--border);
+    text-decoration: none;
+}
+.list-item:first-of-type { border-top: none; padding-top: 0; }
+.list-item img {
+    width: 80px; height: 54px; object-fit: cover;
+    border-radius: 2px; background: #111827; flex-shrink: 0;
+}
+.list-item-text h4 {
+    font-size: .83rem; font-weight: 700; line-height: 1.3;
+    color: var(--text); margin: 0; transition: color var(--trans);
+}
+.list-item:hover h4 { color: var(--ac); }
+.list-item-text .card-cat { margin-bottom: 3px; }
+
+.trending-panel { background: var(--bg); padding: 22px; }
+.trending-panel-header {
+    font-size: .65rem; font-weight: 900; color: var(--text-3);
+    text-transform: uppercase; letter-spacing: 2px;
+    padding-bottom: 12px; border-bottom: 2px solid var(--ac2);
+    margin-bottom: 8px; display: flex; align-items: center; gap: 8px;
+}
+.trending-panel-header i { color: var(--ac2); }
+
+.trend-item {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 10px 0; border-top: 1px solid var(--border);
+    text-decoration: none;
+}
+.trend-item:first-of-type { border-top: none; padding-top: 0; }
+.trend-num {
+    font-family: var(--mono); font-size: 1.35rem; font-weight: 700;
+    color: rgba(255,255,255,.08); line-height: 1; flex-shrink: 0; width: 28px;
+}
+.trend-title {
+    font-size: .82rem; font-weight: 700; line-height: 1.3;
+    color: var(--text); transition: color var(--trans);
+}
+.trend-item:hover .trend-title { color: var(--ac2); }
+
+/* ── Newsletter Banner ────────────────────────────────────── */
+.newsletter-banner {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 20px;
+    margin-top: 60px;
+    background: linear-gradient(135deg, rgba(0,229,255,.06), rgba(168,85,247,.06));
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--ac2);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    backdrop-filter: blur(8px);
+}
+.nb-text h3 { font-size: 1.1rem; font-weight: 800; color: var(--text); margin-bottom: 5px; }
+.nb-text p  { font-size: .85rem; color: var(--text-2); }
+.nb-form    { display: flex; gap: 8px; flex-wrap: wrap; }
+.nb-form input {
+    padding: 10px 16px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid var(--border);
+    border-radius: 4px; color: var(--text);
+    font-family: var(--font); font-size: .88rem;
+    outline: none; min-width: 220px;
+    transition: border-color var(--trans);
+}
+.nb-form input:focus { border-color: var(--ac); }
+.nb-form button {
+    background: var(--ac2); color: #fff;
+    border: none; padding: 10px 22px;
+    border-radius: 4px; font-family: var(--font);
+    font-size: .88rem; font-weight: 800; cursor: pointer;
+    transition: opacity var(--trans);
+}
+.nb-form button:hover { opacity: .85; }
+
+/* ── Responsive ───────────────────────────────────────────── */
+@media (max-width: 960px) {
+    .home-hero { grid-template-columns: 1fr 1fr; }
+    .hero-main { grid-column: 1 / 3; grid-row: 1; }
+    .hero-mid-top { grid-column: 1; grid-row: 2; }
+    .hero-mid-bot { grid-column: 2; grid-row: 2; }
+    .hero-rt  { display: none; }
+    .hero-rb  { display: none; }
+    .bbc-bottom-strip { grid-template-columns: repeat(3, 1fr); }
+    .list-section { grid-template-columns: 1fr; }
+}
+@media (max-width: 680px) {
+    .home-hero { grid-template-columns: 1fr; }
+    .hero-main { grid-column: 1; grid-row: 1; }
+    .hero-mid-top { grid-column: 1; grid-row: 2; }
+    .hero-mid-bot { display: none; }
+    .bbc-layout { grid-template-columns: 1fr 1fr; }
+    .bbc-hero { grid-column: 1 / 3; grid-row: 1; }
+    .bbc-bottom-strip { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 480px) {
+    .bbc-bottom-strip { grid-template-columns: 1fr; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+
+{# ─── HERO (top 5 posts) ────────────────────────────────── #}
+{% if center_col %}
+<div class="home-hero">
+
+    {# Hero main #}
+    <div class="hero-main">
+        <a href="{{ url_for('post', slug=center_col[0].slug) }}" class="card-link">
+            <div class="card-img-wrap">
+                {% if center_col[0].get('is_breaking') %}<div class="breaking-badge">Breaking</div>{% endif %}
+                <img src="{{ center_col[0].featured_image or 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=900' }}"
+                     alt="{{ center_col[0].title }}"
+                     onerror="this.src='https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=900'">
+            </div>
+            <div class="card-body">
+                <span class="card-cat">{{ center_col[0].category_name or 'News' }}</span>
+                <h2 class="card-title-lg">{{ center_col[0].title }}</h2>
+                <p class="card-excerpt">{{ center_col[0].excerpt or '' }}</p>
+                <div class="card-time"><i class="fas fa-clock"></i> MBC News</div>
+            </div>
+        </a>
+    </div>
+
+    {# Mid + Right 2×2 #}
+    {% for idx, cls in [(1,'hero-mid-top'),(2,'hero-rt'),(3,'hero-mid-bot'),(4,'hero-rb')] %}
+    {% if center_col[idx] is defined %}
+    <div class="{{ cls }}">
+        <a href="{{ url_for('post', slug=center_col[idx].slug) }}" class="card-link">
+            <div class="card-img-wrap">
+                <img src="{{ center_col[idx].featured_image or 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=600' }}"
+                     alt="{{ center_col[idx].title }}"
+                     onerror="this.src='https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=600'">
+            </div>
+            <div class="card-body-sm">
+                <span class="card-cat">{{ center_col[idx].category_name or 'News' }}</span>
+                <h3 class="card-title-md">{{ center_col[idx].title }}</h3>
+                <div class="card-time"><i class="fas fa-clock"></i> MBC</div>
+            </div>
+        </a>
+    </div>
+    {% endif %}
+    {% endfor %}
+
+</div>
+
+{# Bottom strip – next 5 posts #}
+{% set strip_posts = center_col[5:10] if center_col|length > 5 else center_col %}
+{% if strip_posts %}
+<div class="bbc-bottom-strip">
+    {% for post in strip_posts %}
+    <a href="{{ url_for('post', slug=post.slug) }}" class="strip-card">
+        <img src="{{ post.featured_image or 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=400' }}"
+             alt="{{ post.title }}" class="strip-thumb"
+             onerror="this.src='https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=400'">
+        <span class="card-cat">{{ post.category_name or 'News' }}</span>
+        <div class="card-title-xs">{{ post.title }}</div>
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+
+{# Latest + Trending sidebar section #}
+<div class="list-section" style="margin-top:2px;">
+    <div class="list-panel">
+        <div class="list-panel-header"><i class="fas fa-newspaper"></i> Latest Stories</div>
+        {% for post in (center_col[10:16] if center_col|length > 10 else center_col[:6]) %}
+        <a href="{{ url_for('post', slug=post.slug) }}" class="list-item">
+            <img src="{{ post.featured_image or 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=200' }}"
+                 alt="{{ post.title }}"
+                 onerror="this.src='https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=200'">
+            <div class="list-item-text">
+                <span class="card-cat">{{ post.category_name or 'News' }}</span>
+                <h4>{{ post.title }}</h4>
+                <div class="card-time"><i class="fas fa-clock"></i> MBC</div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    <div class="trending-panel">
+        <div class="trending-panel-header"><i class="fas fa-fire"></i> Trending Now</div>
+        {% for post in popular_posts %}
+        <a href="{{ url_for('post', slug=post.slug) }}" class="trend-item">
+            <span class="trend-num">{{ loop.index }}</span>
+            <span class="trend-title">{{ post.title }}</span>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+
+{# ─── CATEGORY SECTIONS (macro) ─────────────────────────── #}
+{% macro bbc_section(label, icon, slug_key, posts, fb_img) %}
+{% if posts %}
+<div class="cat-section">
+    <div class="cat-section-header">
+        <h2><i class="{{ icon }}"></i>{{ label }}</h2>
+        <a href="{{ url_for('category', slug=slug_key) }}">More {{ label }} <i class="fas fa-arrow-right"></i></a>
+    </div>
+    <div class="bbc-layout">
+        {% if posts[0] is defined %}
+        <div class="bbc-hero">
+            <a href="{{ url_for('post', slug=posts[0].slug) }}" class="card-link">
+                <div class="card-img-wrap">
+                    {% if posts[0].is_breaking %}<div class="breaking-badge">Breaking</div>{% endif %}
+                    <img src="{{ posts[0].featured_image or fb_img }}" alt="{{ posts[0].title }}"
+                         onerror="this.src='{{ fb_img }}'">
+                </div>
+                <div class="card-body">
+                    <span class="card-cat">{{ label }}</span>
+                    <h2 class="card-title-lg">{{ posts[0].title }}</h2>
+                    <p class="card-excerpt">{{ posts[0].excerpt or '' }}</p>
+                    <div class="card-time"><i class="fas fa-clock"></i> MBC {{ label }}</div>
+                </div>
+            </a>
+        </div>
+        {% endif %}
+        {% for i in [1,2,3,4] %}
+        {% if posts[i] is defined %}
+        <div class="{% if i==1 %}bbc-mid-top{% elif i==2 %}bbc-right-top{% elif i==3 %}bbc-mid-bot{% else %}bbc-right-bot{% endif %}">
+            <a href="{{ url_for('post', slug=posts[i].slug) }}" class="card-link">
+                <div class="card-img-wrap">
+                    <img src="{{ posts[i].featured_image or fb_img }}" alt="{{ posts[i].title }}"
+                         onerror="this.src='{{ fb_img }}'">
+                </div>
+                <div class="card-body-sm">
+                    <span class="card-cat">{{ label }}</span>
+                    <h3 class="card-title-md">{{ posts[i].title }}</h3>
+                    <div class="card-time"><i class="fas fa-clock"></i> MBC</div>
+                </div>
+            </a>
+        </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+    {% if posts|length > 5 %}
+    <div class="bbc-bottom-strip">
+        {% for post in posts[5:10] %}
+        <a href="{{ url_for('post', slug=post.slug) }}" class="strip-card">
+            <img src="{{ post.featured_image or fb_img }}" alt="{{ post.title }}" class="strip-thumb"
+                 onerror="this.src='{{ fb_img }}'">
+            <span class="card-cat">{{ label }}</span>
+            <div class="card-title-xs">{{ post.title }}</div>
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+{% endmacro %}
+
+{# ─── FIXED CATEGORY SECTIONS ────────────────────────────── #}
+{% set all_posts = center_col %}
+{% set world_posts    = all_posts | selectattr('category_name','equalto','World')    | list %}
+{% set biz_posts      = all_posts | selectattr('category_name','equalto','Business') | list %}
+{% set tech_posts     = all_posts | selectattr('category_name','equalto','Tech')     | list %}
+{% set sci_posts      = all_posts | selectattr('category_name','equalto','Science')  | list %}
+{% set health_posts   = all_posts | selectattr('category_name','equalto','Health')   | list %}
+{% set sport_posts    = all_posts | selectattr('category_name','equalto','Sport')    | list %}
+{% set culture_posts  = all_posts | selectattr('category_name','equalto','Culture')  | list %}
+{% set politics_posts = all_posts | selectattr('category_name','equalto','Politics') | list %}
+
+{{ bbc_section('World', 'fas fa-globe', 'world', world_posts, 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=800') }}
+{{ bbc_section('Business', 'fas fa-chart-line', 'business', biz_posts, 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=800') }}
+{{ bbc_section('Technology', 'fas fa-microchip', 'tech', tech_posts, 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=800') }}
+{{ bbc_section('Science', 'fas fa-flask', 'science', sci_posts, 'https://images.unsplash.com/photo-1518152006812-edab29b069ac?w=800') }}
+{{ bbc_section('Health', 'fas fa-heart-pulse', 'health', health_posts, 'https://images.unsplash.com/photo-1532938911079-1b06ac7ceec7?w=800') }}
+{{ bbc_section('Politics', 'fas fa-landmark', 'politics', politics_posts, 'https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?w=800') }}
+{{ bbc_section('Culture', 'fas fa-palette', 'culture', culture_posts, 'https://images.unsplash.com/photo-1499781350541-7783f6c6a0c8?w=800') }}
+{{ bbc_section('Sport', 'fas fa-futbol', 'sport', sport_posts, 'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=800') }}
+
+{# ─── DYNAMIC CATEGORIES (not in the fixed list above) ─── #}
+{% set handled = ['World','Business','Tech','Technology','Science','Health','Politics','Culture','Sport'] %}
+{% for cat in categories %}
+{% set cat_posts = all_posts | selectattr('category_name','equalto', cat.name) | list %}
+{% if cat_posts and cat.name not in handled %}
+<div class="cat-section">
+    <div class="cat-section-header">
+        <h2><i class="fas fa-tag"></i>{{ cat.name }}</h2>
+        <a href="{{ url_for('category', slug=cat.slug) }}">More {{ cat.name }} <i class="fas fa-arrow-right"></i></a>
+    </div>
+    <div class="bbc-layout">
+        {% if cat_posts[0] is defined %}
+        <div class="bbc-hero">
+            <a href="{{ url_for('post', slug=cat_posts[0].slug) }}" class="card-link">
+                <div class="card-img-wrap">
+                    {% if cat_posts[0].is_breaking %}<div class="breaking-badge">Breaking</div>{% endif %}
+                    <img src="{{ cat_posts[0].featured_image or 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=800' }}"
+                         alt="{{ cat_posts[0].title }}"
+                         onerror="this.src='https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=800'">
+                </div>
+                <div class="card-body">
+                    <span class="card-cat">{{ cat.name }}</span>
+                    <h2 class="card-title-lg">{{ cat_posts[0].title }}</h2>
+                    <p class="card-excerpt">{{ cat_posts[0].excerpt or '' }}</p>
+                    <div class="card-time"><i class="fas fa-clock"></i> MBC {{ cat.name }}</div>
+                </div>
+            </a>
+        </div>
+        {% endif %}
+        {% for i in [1,2,3,4] %}
+        {% if cat_posts[i] is defined %}
+        <div class="{% if i==1 %}bbc-mid-top{% elif i==2 %}bbc-right-top{% elif i==3 %}bbc-mid-bot{% else %}bbc-right-bot{% endif %}">
+            <a href="{{ url_for('post', slug=cat_posts[i].slug) }}" class="card-link">
+                <div class="card-img-wrap">
+                    <img src="{{ cat_posts[i].featured_image or 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=600' }}"
+                         alt="{{ cat_posts[i].title }}"
+                         onerror="this.src='https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=600'">
+                </div>
+                <div class="card-body-sm">
+                    <span class="card-cat">{{ cat.name }}</span>
+                    <h3 class="card-title-md">{{ cat_posts[i].title }}</h3>
+                </div>
+            </a>
+        </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endfor %}
+
+{# ─── NEWSLETTER CTA ─────────────────────────────────────── #}
+<div class="newsletter-banner">
+    <div class="nb-text">
+        <h3><i class="fas fa-envelope" style="color:var(--ac2);margin-right:8px;"></i>Stay Informed with MBC</h3>
+        <p>Get the day's top stories delivered to your inbox. Free. No spam.</p>
+    </div>
+    <form class="nb-form" onsubmit="nlSubmit(event,this)">
+        <input type="email" placeholder="Your email address" required>
+        <button type="submit">Subscribe Free</button>
+    </form>
+</div>
+
+</div>{# /page-wrap #}
+
+<script>
+function nlSubmit(e, form) {
+    e.preventDefault();
+    const btn = form.querySelector('button');
+    const input = form.querySelector('input');
+    btn.textContent = 'Subscribing…'; btn.disabled = true;
+    fetch('/subscribe', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: 'email=' + encodeURIComponent(input.value)
+    }).then(() => {
+        btn.textContent = '✓ Subscribed!';
+        input.value = '';
+    }).catch(() => {
+        btn.textContent = 'Subscribe Free'; btn.disabled = false;
+    });
+}
+</script>
+{% endblock %}

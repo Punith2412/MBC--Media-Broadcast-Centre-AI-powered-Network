@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Sign In — MBC Admin{% endblock %}
+{% block head %}
+<style>
+.auth-page { min-height: 80vh; display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
+.auth-card {
+    width: 100%; max-width: 420px;
+    background: rgba(10,13,24,.9);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--ac);
+    border-radius: var(--radius);
+    padding: 40px;
+    backdrop-filter: blur(12px);
+}
+.auth-logo { display: flex; gap: 3px; margin-bottom: 24px; }
+.auth-card h2 { color: #fff; margin-bottom: 5px; font-size: 1.4rem; font-weight: 900; }
+.auth-card .sub { color: var(--text-2); font-size: .85rem; margin-bottom: 28px; }
+.fg { margin-bottom: 16px; }
+.fg label { display: block; font-size: .68rem; font-weight: 800; color: var(--text-3); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 7px; }
+.fg input {
+    width: 100%; padding: 11px 14px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid var(--border); border-radius: 4px;
+    color: var(--text); font-family: var(--font); font-size: .9rem; outline: none;
+    transition: border-color var(--trans), box-shadow var(--trans);
+}
+.fg input:focus { border-color: var(--ac); box-shadow: 0 0 0 3px rgba(0,229,255,.08); }
+.btn-auth {
+    width: 100%; background: var(--ac); color: #000;
+    padding: 12px; border: none; font-weight: 900; cursor: pointer;
+    border-radius: 4px; font-size: .9rem; margin-top: 6px;
+    transition: opacity var(--trans); font-family: var(--font);
+}
+.btn-auth:hover { opacity: .85; }
+.auth-link { margin-top: 18px; font-size: .85rem; color: var(--text-2); text-align: center; }
+.auth-link a { color: var(--ac); font-weight: 700; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="auth-page">
+    <div class="auth-card">
+        <a href="{{ url_for('home') }}" class="auth-logo">
+            <div class="mbc-box m">M</div><div class="mbc-box b">B</div><div class="mbc-box c">C</div>
+        </a>
+        <h2>Admin Sign In</h2>
+        <p class="sub">Access the MBC broadcast dashboard.</p>
+        <form method="POST">
+            
+            <div class="fg">
+                <label>Username</label>
+                <input type="text" name="username" placeholder="Enter your username" required autocomplete="username">
+            </div>
+            
+            <div class="fg">
+                <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                    <label>Password</label>
+                    <a href="{{ url_for('forgot_password') }}" style="font-size: .7rem; color: var(--ac); font-weight: 700;">Forgot Password?</a>
+                </div>
+                <div style="position: relative;">
+                    <input type="password" name="password" id="loginPwd" placeholder="Enter your password" required style="padding-right: 35px;">
+                    <i class="fas fa-eye" style="position: absolute; right: 12px; top: 13px; cursor: pointer; color: var(--text-2);" 
+                        onclick="const p=document.getElementById('loginPwd'); if(p.type==='password'){p.type='text'; this.classList.replace('fa-eye','fa-eye-slash');}else{p.type='password'; this.classList.replace('fa-eye-slash','fa-eye');}"></i>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-auth">Sign In →</button>
+        </form>
+        <p class="auth-link">First time? <a href="{{ url_for('signup') }}">Create admin account</a></p>
+    </div>
+</div>
+{% endblock %}

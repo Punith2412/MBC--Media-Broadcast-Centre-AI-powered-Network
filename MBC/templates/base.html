@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#07090f">
+    <meta name="description" content="MBC – Media Broadcast Centre. Breaking news, analysis, audio and video.">
+    <link rel="manifest" href="/static/manifest.json">
+    <title>{% block title %}MBC – Media Broadcast Centre{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        /* ── Profile Avatar Dropdown ── */
+    .profile-wrap { position: relative; display: flex; align-items: center; margin-left: 8px; }
+    .profile-avatar {
+        width: 38px; height: 38px; border-radius: 50%;
+        cursor: pointer; border: 2px solid rgba(0,229,255,0.4);
+        transition: all var(--trans);
+    }
+    .profile-avatar:hover { border-color: var(--ac); transform: scale(1.05); }
+    .profile-menu {
+        position: absolute; top: 50px; right: 0;
+        background: rgba(10,13,24,0.95); backdrop-filter: blur(10px);
+        border: 1px solid var(--border); border-top: 3px solid var(--ac);
+        border-radius: 6px; min-width: 200px;
+        display: none; flex-direction: column;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 2000;
+    }
+    .profile-wrap:hover .profile-menu { display: flex; }
+    .pm-item {
+        padding: 12px 16px; color: var(--text); font-size: 0.85rem;
+        font-weight: 700; border-bottom: 1px solid var(--border);
+        text-decoration: none; display: flex; align-items: center; gap: 10px;
+        transition: background var(--trans), color var(--trans);
+    }
+    .pm-item:hover { background: rgba(255,255,255,0.05); color: var(--ac); }
+    .pm-item:last-child { border-bottom: none; }    
+    /* ── Design Tokens ────────────────────────────────────────── */
+    :root {
+        --bg:          #07090f;
+        --bg-2:        #0a0d18;
+        --bg-glass:    rgba(10,13,24,0.72);
+        --text:        #dde4f0;
+        --text-2:      #7a8aaa;
+        --text-3:      #3d4f6a;
+        --ac:          #00E5FF;
+        --ac2:         #A855F7;
+        --red:         #e63946;
+        --green:       #22c98e;
+        --border:      rgba(120,140,200,0.09);
+        --border-h:    rgba(0,229,255,0.22);
+        --grad:        linear-gradient(135deg,#00E5FF,#A855F7);
+        --font:        'Outfit', sans-serif;
+        --serif:       'Playfair Display', Georgia, serif;
+        --mono:        'JetBrains Mono', monospace;
+        --radius:      6px;
+        --trans:       0.2s ease;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font);
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    a { text-decoration: none; color: inherit; }
+    img { display: block; }
+
+    /* ── Reading Progress Bar ─────────────────────────────────── */
+    #read-progress {
+        position: fixed; top: 0; left: 0; z-index: 9999;
+        height: 3px; width: 0%;
+        background: var(--grad);
+        transition: width 0.1s linear;
+        pointer-events: none;
+    }
+
+    /* ── Header ───────────────────────────────────────────────── */
+    .header-wrapper {
+        position: sticky; top: 0; z-index: 1000;
+        background: rgba(7,9,15,0.92);
+        backdrop-filter: blur(16px) saturate(180%);
+        -webkit-backdrop-filter: blur(16px) saturate(180%);
+        border-bottom: 1px solid var(--border);
+    }
+
+    /* Ticker bar */
+    .ticker-bar {
+        background: var(--ac);
+        color: #000;
+        font-size: .72rem;
+        font-weight: 800;
+        letter-spacing: .06em;
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+        height: 30px;
+    }
+    .ticker-label {
+        flex-shrink: 0;
+        background: #000;
+        color: var(--ac);
+        padding: 0 14px;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: .65rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+    }
+    .ticker-label::before {
+        content: '';
+        width: 7px; height: 7px;
+        border-radius: 50%;
+        background: var(--red);
+        animation: blink 1s infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+    .ticker-track {
+        display: flex;
+        animation: ticker-scroll 40s linear infinite;
+        white-space: nowrap;
+    }
+    .ticker-track:hover { animation-play-state: paused; }
+    .ticker-item { padding: 0 32px; }
+    @keyframes ticker-scroll {
+        from { transform: translateX(0); }
+        to   { transform: translateX(-50%); }
+    }
+
+    /* Logo bar */
+    .logo-bar {
+        display: flex; align-items: center; justify-content: space-between;
+        max-width: 1300px; margin: 0 auto; padding: 0 20px;
+        height: 58px;
+    }
+    .logo-side { display: flex; align-items: center; gap: 10px; }
+
+    .mbc-logo { display: flex; gap: 3px; align-items: center; }
+    .mbc-box {
+        width: 32px; height: 32px;
+        display: flex; justify-content: center; align-items: center;
+        font-size: 1.05rem; font-weight: 900; color: #000; border-radius: 3px;
+        letter-spacing: -.02em;
+    }
+    .mbc-box.m { background: var(--ac); }
+    .mbc-box.b { background: #fff; }
+    .mbc-box.c { background: var(--ac2); }
+
+    .hdr-icon-btn {
+        background: none; border: none;
+        color: var(--text-2); font-size: 1rem;
+        cursor: pointer; padding: 8px;
+        border-radius: 4px; display: flex; align-items: center; gap: 7px;
+        transition: color var(--trans), background var(--trans);
+        font-family: var(--font);
+    }
+    .hdr-icon-btn:hover { color: var(--text); background: rgba(255,255,255,.05); }
+
+    .signin-btn {
+        display: flex; align-items: center; gap: 7px;
+        color: var(--text); font-size: .8rem; font-weight: 700;
+        border: 1px solid var(--border); padding: 7px 14px; border-radius: 4px;
+        transition: all var(--trans);
+    }
+    .signin-btn:hover { background: rgba(255,255,255,.05); border-color: var(--border-h); }
+
+    /* Primary nav */
+    .primary-nav { border-bottom: 1px solid var(--border); }
+    .primary-nav-inner {
+        max-width: 1300px; margin: 0 auto; padding: 0 20px;
+        display: flex; align-items: center;
+        overflow-x: auto; scrollbar-width: none; height: 44px;
+    }
+    .primary-nav-inner::-webkit-scrollbar { display: none; }
+    .nav-item {
+        display: flex; align-items: center; gap: 6px;
+        color: var(--text); font-size: .83rem; font-weight: 700;
+        padding: 0 13px; height: 44px;
+        white-space: nowrap;
+        border-bottom: 3px solid transparent;
+        transition: color var(--trans), border-color var(--trans);
+    }
+    .nav-item:hover, .nav-item.active { color: var(--ac); border-bottom-color: var(--ac); }
+    .nav-item i { font-size: .8rem; }
+
+    /* ── Side Drawer ──────────────────────────────────────────── */
+    .drawer-overlay {
+        position: fixed; inset: 0; background: rgba(0,0,0,.75);
+        z-index: 1500; display: none; backdrop-filter: blur(4px);
+    }
+    .drawer-overlay.open { display: block; }
+
+    .side-drawer {
+        position: fixed; top: 0; left: -340px;
+        width: 310px; height: 100vh;
+        background: var(--bg-2);
+        z-index: 2000;
+        transition: left .3s cubic-bezier(.4,0,.2,1);
+        border-right: 1px solid var(--border);
+        overflow-y: auto; display: flex; flex-direction: column;
+    }
+    .side-drawer.open { left: 0; }
+
+    .drawer-search {
+        display: flex; align-items: center;
+        background: #fff; border-bottom: 1px solid var(--border);
+    }
+    .drawer-search input {
+        flex: 1; background: #fff; border: none; outline: none;
+        color: #000; font-family: var(--font); font-size: .93rem;
+        padding: 14px 16px;
+    }
+    .drawer-search input::placeholder { color: #888; }
+    .drawer-search button {
+        background: #000; border: none; color: #fff;
+        width: 50px; height: 50px;
+        display: flex; align-items: center; justify-content: center;
+        cursor: pointer; font-size: 1rem; flex-shrink: 0;
+    }
+    .drawer-search button:hover { background: #222; }
+
+    .drawer-head {
+        display: flex; align-items: center; padding: 14px 18px;
+        border-bottom: 1px solid var(--border); gap: 12px;
+    }
+    .drawer-close {
+        background: none; border: none; cursor: pointer;
+        display: flex; align-items: center; gap: 8px;
+        color: var(--text); font-family: var(--font);
+        font-size: .85rem; font-weight: 700;
+    }
+    .drawer-close:hover { color: var(--ac); }
+
+    .drawer-nav-item { border-bottom: 1px solid var(--border); }
+    .drawer-nav-link {
+        display: flex; align-items: center; justify-content: space-between;
+        color: var(--text); font-size: .96rem; font-weight: 700;
+        padding: 14px 18px; cursor: pointer;
+        transition: background var(--trans), color var(--trans);
+        background: none; border: none; width: 100%;
+        font-family: var(--font); text-align: left;
+    }
+    .drawer-nav-link:hover { background: rgba(255,255,255,.04); color: var(--ac); }
+    .drawer-nav-link a { color: inherit; flex: 1; }
+    .drawer-sub { display: none; background: rgba(0,0,0,.2); border-top: 1px solid var(--border); }
+    .drawer-nav-item.expanded .drawer-sub { display: block; }
+
+    .drawer-plain {
+        display: flex; align-items: center; justify-content: space-between;
+        color: var(--text); font-size: .96rem; font-weight: 700;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--border);
+        transition: background var(--trans), color var(--trans);
+    }
+    .drawer-plain:hover { background: rgba(255,255,255,.04); color: var(--ac); }
+    .drawer-plain i { font-size: .62rem; color: var(--text-3); }
+
+    /* ── Footer ───────────────────────────────────────────────── */
+    .site-footer { background: var(--bg-2); border-top: 1px solid var(--border); margin-top: 80px; }
+    .footer-top { max-width: 1300px; margin: 0 auto; padding: 48px 20px 32px; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; }
+    .footer-brand .mbc-logo { margin-bottom: 16px; }
+    .footer-brand p { font-size: .82rem; color: var(--text-2); line-height: 1.65; max-width: 260px; margin-bottom: 20px; }
+    .footer-socials { display: flex; gap: 8px; }
+    .fsoc { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.04); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--text-2); font-size: .82rem; transition: all var(--trans); }
+    .fsoc:hover { background: var(--ac); color: #000; border-color: var(--ac); }
+    .footer-col h4 { font-size: .62rem; font-weight: 800; color: var(--text-3); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 14px; }
+    .footer-col a { display: block; color: var(--text-2); font-size: .82rem; font-weight: 500; padding: 4px 0; transition: color var(--trans); }
+    .footer-col a:hover { color: var(--ac); }
+    .footer-bottom { max-width: 1300px; margin: 0 auto; padding: 16px 20px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    .footer-legal { font-size: .72rem; color: var(--text-3); }
+    </style>
+    {% block head %}{% endblock %}
+</head>
+<body>
+
+<div id="read-progress"></div>
+<div class="drawer-overlay" id="dOverlay" onclick="closeDrawer()"></div>
+
+<nav class="side-drawer" id="sideDrawer" aria-label="Site menu">
+    <div class="drawer-head">
+        <button class="drawer-close" onclick="closeDrawer()"><i class="fas fa-xmark"></i> Close menu</button>
+    </div>
+    <div class="drawer-search">
+        <input type="text" id="drawerSearchInput" placeholder="Search news..." onkeydown="if(event.key==='Enter')doDrawerSearch()">
+        <button onclick="doDrawerSearch()"><i class="fas fa-magnifying-glass"></i></button>
+    </div>
+
+    <a href="{{ url_for('home') }}" class="drawer-plain">Home <i class="fas fa-chevron-right"></i></a>
+
+    <a href="{{ url_for('live_news') }}" class="drawer-plain" style="font-weight:700;color:var(--ac,#0af);">News Feed</a>
+    <div class="drawer-nav-item" id="dn-news">
+        <button class="drawer-nav-link" onclick="toggleDrawerItem('dn-news')">
+            <a>Categories</a><i class="fas fa-chevron-down"></i>
+        </button>
+        <div class="drawer-sub">
+            <a href="{{ url_for('home') }}" class="drawer-plain">Top Stories</a>
+            {% for cat in categories %}
+            <a href="{{ url_for('category', slug=cat.slug) }}" class="drawer-plain">{{ cat.name }}</a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <a href="{{ url_for('ai_assistant') }}" class="drawer-plain" style="background: rgba(168,85,247,0.08); color: #fff; font-weight: 800;">
+        <span><i class="fas fa-robot" style="margin-right:8px; color:var(--ac2);"></i> ✨ TRY AI</span>
+        <i class="fas fa-chevron-right"></i>
+    </a>
+
+    {% if current_user.is_authenticated %}
+    <a href="{{ url_for('admin_panel') }}" class="drawer-plain"><span>Dashboard</span></a>
+    <a href="{{ url_for('admin_logout') }}" class="drawer-plain"><span>Logout</span></a>
+    {% else %}
+    <a href="{{ url_for('admin_login') }}" class="drawer-plain"><span>Sign In</span></a>
+    {% endif %}
+</nav>
+
+<header class="header-wrapper">
+        <div class="logo-bar">
+        <button class="hdr-icon-btn" onclick="openDrawer()"><i class="fas fa-bars"></i></button>
+        <a href="{{ url_for('home') }}" class="mbc-logo">
+            <div class="mbc-box m">M</div><div class="mbc-box b">B</div><div class="mbc-box c">C</div>
+        </a>
+        <div style="display: flex; align-items: center;">
+            <a href="{{ url_for('ai_assistant') }}" class="signin-btn" style="background: linear-gradient(135deg, #00E5FF, #A855F7); color: #000; border: none; font-weight: 900; margin-right: 14px; box-shadow: 0 4px 15px rgba(0,229,255,0.25);">
+                <i class="fas fa-robot" style="margin-right: 4px;"></i> ✨ TRY AI
+            </a>
+            
+            {% if current_user.is_authenticated %}
+            <div class="profile-wrap">
+                <img src="https://ui-avatars.com/api/?name={{ current_user.username }}&background=00E5FF&color=000&bold=true" class="profile-avatar" alt="Profile">
+                <div class="profile-menu">
+                    <div style="padding: 14px 16px; border-bottom: 1px solid var(--border); background: rgba(255,255,255,0.02);">
+                        <div style="font-size: 0.7rem; color: var(--text-3); text-transform: uppercase; font-weight: 800; letter-spacing: 1px;">Signed in as</div>
+                        <div style="font-size: 0.95rem; font-weight: 900; color: #fff; margin-top: 2px;">{{ current_user.username }}</div>
+                        <div style="font-size: 0.75rem; color: var(--text-2);">{{ current_user.email }}</div>
+                    </div>
+                    
+                    {% if current_user.is_admin %}
+                    <a href="{{ url_for('admin_panel') }}" class="pm-item"><i class="fas fa-hammer"></i> Admin Panel</a>
+                    {% endif %}
+                    
+                    <a href="{{ url_for('public_logout') }}" class="pm-item" style="color: #ff8fa3;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                </div>
+            </div>
+            {% else %}
+            <a href="{{ url_for('public_login') }}" class="signin-btn">Sign In</a>
+            <a href="{{ url_for('public_register') }}" class="signin-btn" style="background: var(--ac); color: #000; border: none; font-weight: 900; margin-left: 8px;">Join Free</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <nav class="primary-nav">
+        <div class="primary-nav-inner">
+            <a href="{{ url_for('home') }}" class="nav-item">Home</a>
+            <a href="{{ url_for('live_news') }}" class="nav-item">News</a>
+            <a href="{{ url_for('audio_categories') }}" class="nav-item">Audio</a>
+            <a href="{{ url_for('video_categories') }}" class="nav-item">Video</a>
+            {% for cat in categories %}
+            {% if cat.slug not in ['news', 'news-politics', 'world-news'] %}
+            <a href="{{ url_for('category', slug=cat.slug) }}" class="nav-item">{{ cat.name }}</a>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </nav>
+</header>
+
+<main id="main-content">{% block content %}{% endblock %}</main>
+
+<footer class="site-footer">
+    <div class="footer-top">
+        <div class="footer-brand">
+            <div class="mbc-logo"><div class="mbc-box m">M</div><div class="mbc-box b">B</div><div class="mbc-box c">C</div></div>
+            <p>Independent broadcasting network coverage maps.</p>
+        </div>
+        <div class="footer-col">
+            <h4>Explore</h4>
+            <a href="{{ url_for('home') }}">Home Articles</a>
+            <a href="{{ url_for('ai_assistant') }}">✨ TRY AI Channel</a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <div class="footer-legal">&copy; <span id="yr"></span> MBC Network Inc. All Rights Reserved.</div>
+    </div>
+</footer>
+
+<script>
+    document.getElementById('yr').textContent = new Date().getFullYear();
+    function openDrawer() { document.getElementById('sideDrawer').classList.add('open'); document.getElementById('dOverlay').classList.add('open'); }
+    function closeDrawer() { document.getElementById('sideDrawer').classList.remove('open'); document.getElementById('dOverlay').classList.remove('open'); }
+    function toggleDrawerItem(id) { document.getElementById(id).classList.toggle('expanded'); }
+    function doDrawerSearch() { const q = document.getElementById('drawerSearchInput').value.trim(); if (q) window.location.href = '/search?q=' + encodeURIComponent(q); }
+</script>
+</body>
+</html>

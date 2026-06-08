@@ -1,0 +1,342 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — MBC Admin{% endblock %}
+{% block head %}
+<style>
+.dash-wrap { max-width: 1100px; margin: 0 auto; padding: 36px 20px 80px; }
+
+/* Top bar */
+.dash-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 16px;
+    padding-bottom: 24px; border-bottom: 1px solid var(--border); margin-bottom: 32px;
+}
+.dash-topbar h1 { font-size: 1.6rem; font-weight: 900; letter-spacing: -.03em; }
+.dash-topbar h1 em { color: var(--ac); font-style: normal; }
+.btn-new {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--ac); color: #000;
+    padding: 10px 22px; border-radius: 4px;
+    font-weight: 900; font-size: .88rem; font-family: var(--font);
+    transition: opacity var(--trans);
+}
+.btn-new:hover { opacity: .88; }
+
+/* Stats row */
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 36px; }
+.stat-card {
+    background: var(--bg-2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+    display: flex; align-items: center; gap: 14px;
+}
+.stat-icon {
+    width: 42px; height: 42px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; flex-shrink: 0;
+}
+.si-pub    { background: rgba(0,229,255,.1); color: var(--ac); }
+.si-draft  { background: rgba(245,158,11,.1); color: #f59e0b; }
+.si-views  { background: rgba(34,201,142,.1); color: var(--green); }
+.si-cats   { background: rgba(168,85,247,.1); color: var(--ac2); }
+.stat-info .val { font-size: 1.5rem; font-weight: 900; color: var(--text); line-height: 1; }
+.stat-info .lbl { font-size: .72rem; color: var(--text-3); margin-top: 3px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+
+/* Quick actions */
+.quick-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 32px; }
+.qa-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 9px 16px; border: 1px solid var(--border);
+    border-radius: 4px; color: var(--text-2);
+    font-size: .82rem; font-weight: 700;
+    transition: all var(--trans); background: transparent; font-family: var(--font); cursor: pointer;
+}
+.qa-btn:hover { border-color: var(--border-h); color: var(--text); }
+.qa-btn i { color: var(--ac); }
+
+/* Post table */
+.posts-section-head {
+    font-size: .65rem; font-weight: 900; color: var(--text-3);
+    text-transform: uppercase; letter-spacing: 2px;
+    padding-bottom: 12px; border-bottom: 2px solid var(--ac); margin-bottom: 0;
+}
+.posts-table { width: 100%; border-collapse: collapse; margin-top: 0; }
+.posts-table th {
+    text-align: left; padding: 10px 12px;
+    font-size: .65rem; font-weight: 800; color: var(--text-3);
+    text-transform: uppercase; letter-spacing: 1.5px;
+    background: var(--bg-2); border-bottom: 1px solid var(--border);
+}
+.posts-table tr { border-bottom: 1px solid var(--border); transition: background var(--trans); }
+.posts-table tr:hover { background: rgba(255,255,255,.02); }
+.posts-table td { padding: 14px 12px; font-size: .88rem; vertical-align: middle; }
+.post-title-cell { max-width: 420px; }
+.post-title-cell a { color: var(--text); font-weight: 700; transition: color var(--trans); }
+.post-title-cell a:hover { color: var(--ac); }
+.post-cat-badge {
+    display: inline-block; padding: 2px 9px;
+    background: rgba(0,229,255,.07); color: var(--ac);
+    border: 1px solid rgba(0,229,255,.18);
+    border-radius: 20px; font-size: .65rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: .8px;
+}
+.status-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 20px;
+    font-size: .65rem; font-weight: 800; text-transform: uppercase; letter-spacing: .7px;
+}
+.status-pub   { background: rgba(34,201,142,.1); color: var(--green); }
+.status-draft { background: rgba(245,158,11,.1); color: #f59e0b; }
+
+.action-btns { display: flex; gap: 6px; justify-content: flex-end; }
+.btn-edit {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 12px; background: rgba(0,229,255,.08);
+    color: var(--ac); border: 1px solid rgba(0,229,255,.2);
+    border-radius: 3px; font-size: .75rem; font-weight: 700;
+    transition: all var(--trans); font-family: var(--font);
+}
+.btn-edit:hover { background: rgba(0,229,255,.18); }
+.btn-del {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 12px; background: rgba(230,57,70,.08);
+    color: var(--red); border: 1px solid rgba(230,57,70,.2);
+    border-radius: 3px; font-size: .75rem; font-weight: 700;
+    cursor: pointer; font-family: var(--font); transition: all var(--trans);
+}
+.btn-del:hover { background: rgba(230,57,70,.18); }
+
+.empty-table { text-align: center; padding: 48px 20px; color: var(--text-3); }
+.empty-table i { font-size: 2rem; display: block; margin-bottom: 12px; }
+
+@media (max-width: 700px) {
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .posts-table th:nth-child(3), .posts-table td:nth-child(3),
+    .posts-table th:nth-child(4), .posts-table td:nth-child(4) { display: none; }
+}
+
+/* ── Type badges ── */
+.type-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: .62rem; font-weight: 800; text-transform: uppercase;
+    letter-spacing: .8px; padding: 2px 8px; border-radius: 4px;
+    white-space: nowrap; margin-bottom: 3px;
+}
+.type-article { background: rgba(0,229,255,.08);  color: #00e5ff; border: 1px solid rgba(0,229,255,.18); }
+.type-video   { background: rgba(168,85,247,.1);  color: #a855f7; border: 1px solid rgba(168,85,247,.2); }
+.type-audio   { background: rgba(34,197,94,.1);   color: #22c55e; border: 1px solid rgba(34,197,94,.2); }
+
+/* ── Filter tabs ── */
+.filter-bar {
+    display: flex; align-items: center; gap: 6px;
+    margin: 16px 0 0; flex-wrap: wrap;
+    padding-bottom: 12px; border-bottom: 1px solid var(--border);
+}
+.ftab {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 14px; border-radius: 20px; font-size: .74rem;
+    font-weight: 700; cursor: pointer;
+    border: 1px solid var(--border); background: transparent;
+    color: var(--text-3); transition: all .15s; font-family: var(--font);
+}
+.ftab:hover  { border-color: var(--ac); color: var(--ac); }
+.ftab.active { background: var(--ac); color: #000; border-color: var(--ac); }
+.ftab .cnt   { font-size: .62rem; font-weight: 900; padding: 1px 6px;
+               border-radius: 10px; background: rgba(0,0,0,.15); }
+
+/* ── Search box ── */
+.admin-search-wrap { margin: 12px 0 0; }
+.admin-search {
+    width: 100%; max-width: 340px;
+    background: var(--bg-2); border: 1px solid var(--border);
+    border-radius: 6px; padding: 8px 12px 8px 34px;
+    color: var(--text); font-size: .82rem; font-family: var(--font);
+    outline: none; transition: border-color .15s;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: 11px center;
+}
+.admin-search:focus { border-color: var(--ac); }
+
+</style>
+{% endblock %}
+{% block content %}
+<div class="dash-wrap">
+
+    <div class="dash-topbar">
+        <h1>Broadcast <em>Dashboard</em></h1>
+        <a href="{{ url_for('broadcast_news') }}" class="btn-new">
+            <i class="fas fa-plus"></i> New Broadcast
+        </a>
+    </div>
+
+    <!-- Stats -->
+    {% set pub_count   = posts | selectattr('status', 'equalto', 'published') | list | length if posts else 0 %}
+    {% set draft_count = posts | rejectattr('status', 'equalto', 'published') | list | length if posts else 0 %}
+    <div class="stats-row" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));">
+        <div class="stat-card">
+            <div class="stat-icon si-pub"><i class="fas fa-newspaper"></i></div>
+            <div class="stat-info">
+                <div class="val">{{ posts | length if posts else 0 }}</div>
+                <div class="lbl">Total Posts</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon si-draft"><i class="fas fa-file-pen"></i></div>
+            <div class="stat-info">
+                <div class="val">{{ draft_count }}</div>
+                <div class="lbl">Drafts</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon si-views"><i class="fas fa-eye"></i></div>
+            <div class="stat-info">
+                <div class="val">{{ total_views }}</div>
+                <div class="lbl">Total Views</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon si-cats"><i class="fas fa-tags"></i></div>
+            <div class="stat-info">
+                <div class="val">{{ categories | length }}</div>
+                <div class="lbl">Categories</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(168,85,247,.1);color:#a855f7;width:42px;height:42px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;"><i class="fas fa-video"></i></div>
+            <div class="stat-info">
+                <div class="val">{{ total_videos | default(0) }}</div>
+                <div class="lbl">Videos</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(34,197,94,.1);color:#22c55e;width:42px;height:42px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;"><i class="fas fa-headphones"></i></div>
+            <div class="stat-info">
+                <div class="val">{{ total_audio | default(0) }}</div>
+                <div class="lbl">Audio</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick actions -->
+    <div class="quick-actions">
+        <a href="{{ url_for('broadcast_news') }}" class="qa-btn"><i class="fas fa-pen-to-square"></i> New Article</a>
+        <a href="{{ url_for('admin_categories') }}" class="qa-btn"><i class="fas fa-tags"></i> Manage Categories</a>
+        <a href="{{ url_for('home') }}" class="qa-btn" target="_blank"><i class="fas fa-arrow-up-right-from-square"></i> View Site</a>
+        <a href="{{ url_for('signup') }}" class="qa-btn"><i class="fas fa-user-plus"></i> Add Admin</a>
+    </div>
+
+    <!-- Posts table -->
+    <div class="posts-section-head">All Posts</div>
+
+    <!-- Filter tabs -->
+    <div class="filter-bar">
+        <button class="ftab active" onclick="setFilter('all',this)">
+            <i class="fas fa-border-all"></i> All <span class="cnt" id="cnt-all">{{ posts|length if posts else 0 }}</span>
+        </button>
+        <button class="ftab" onclick="setFilter('article',this)">
+            <i class="fas fa-file-lines"></i> Articles <span class="cnt" id="cnt-article">{{ total_articles | default(0) }}</span>
+        </button>
+        <button class="ftab" onclick="setFilter('video',this)">
+            <i class="fas fa-video"></i> Videos <span class="cnt" id="cnt-video">{{ total_videos | default(0) }}</span>
+        </button>
+        <button class="ftab" onclick="setFilter('audio',this)">
+            <i class="fas fa-headphones"></i> Audio <span class="cnt" id="cnt-audio">{{ total_audio | default(0) }}</span>
+        </button>
+        <button class="ftab" onclick="setFilter('draft',this)">
+            <i class="fas fa-file-pen"></i> Drafts <span class="cnt">{{ draft_count }}</span>
+        </button>
+    </div>
+
+    <!-- Search -->
+    <div class="admin-search-wrap">
+        <input type="text" class="admin-search" id="postSearch" placeholder="Search all posts…" oninput="applyFilters()">
+    </div>
+
+    {% if posts %}
+    <table class="posts-table">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Type</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th>Views</th>
+                <th style="text-align:right;">Actions</th>
+            </tr>
+        </thead>
+        <tbody id="postsBody">
+            {% for post in posts %}
+            <tr data-type="{{ post._post_type | default('article') }}" data-status="{{ post.status }}">
+                <td class="post-title-cell">
+                    <a href="{{ url_for('post', slug=post.slug) }}" target="_blank">{{ post.title }}</a>
+                </td>
+                <td>
+                    {% set pt = post._post_type | default('article') %}
+                    {% if pt == 'video' %}
+                    <span class="type-badge type-video"><i class="fas fa-video"></i> Video</span>
+                    {% elif pt == 'audio' %}
+                    <span class="type-badge type-audio"><i class="fas fa-headphones"></i> Audio</span>
+                    {% else %}
+                    <span class="type-badge type-article"><i class="fas fa-file-lines"></i> Article</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if post.category %}
+                    <span class="post-cat-badge">{{ post.category.name }}</span>
+                    {% else %}
+                    <span style="color:var(--text-3);font-size:.78rem;">—</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <span class="status-badge {{ 'status-pub' if post.status == 'published' else 'status-draft' }}">
+                        {{ post.status | title }}
+                    </span>
+                </td>
+                <td style="color:var(--text-3);font-family:var(--mono);font-size:.82rem;">{{ post.views or 0 }}</td>
+                <td>
+                    <div class="action-btns">
+                        <a href="{{ url_for('edit_post', post_id=post.id) }}" class="btn-edit">
+                            <i class="fas fa-pen"></i> Edit
+                        </a>
+                        <form action="{{ url_for('delete_post', post_id=post.id) }}" method="POST"
+                              onsubmit="return confirm('Delete this post permanently?')">
+                            <button type="submit" class="btn-del">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-table">
+        <i class="fas fa-newspaper"></i>
+        <p>No posts yet. <a href="{{ url_for('broadcast_news') }}" style="color:var(--ac);">Create your first broadcast →</a></p>
+    </div>
+    {% endif %}
+
+<script>
+var _filter = 'all';
+function setFilter(type, btn) {
+    _filter = type;
+    document.querySelectorAll('.ftab').forEach(function(t){ t.classList.remove('active'); });
+    btn.classList.add('active');
+    applyFilters();
+}
+function applyFilters() {
+    var search = (document.getElementById('postSearch').value || '').toLowerCase();
+    document.querySelectorAll('#postsBody tr').forEach(function(row) {
+        var type   = row.getAttribute('data-type') || 'article';
+        var status = row.getAttribute('data-status') || '';
+        var text   = row.textContent.toLowerCase();
+        var typeOk = (_filter === 'all')
+            || (_filter === 'draft' && status === 'draft')
+            || (_filter === type);
+        var searchOk = !search || text.includes(search);
+        row.style.display = (typeOk && searchOk) ? '' : 'none';
+    });
+}
+</script>
+
+</div>
+{% endblock %}

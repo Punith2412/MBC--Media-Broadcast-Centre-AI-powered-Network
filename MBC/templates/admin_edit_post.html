@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Edit Post — MBC Admin{% endblock %}
+{% block head %}
+<style>
+.ac-wrap { max-width: 900px; margin: 0 auto; padding: 36px 20px 100px; }
+.ac-topbar { display: flex; align-items: center; gap: 14px; padding-bottom: 22px; border-bottom: 1px solid var(--border); margin-bottom: 28px; }
+.ac-back { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); font-size: .8rem; font-weight: 700; border: 1px solid var(--border); padding: 6px 13px; border-radius: 4px; transition: all var(--trans); }
+.ac-back:hover { color: var(--text); border-color: rgba(255,255,255,.2); }
+.ac-topbar h1 { font-size: 1.6rem; font-weight: 900; letter-spacing: -.03em; margin: 0; }
+.ac-card { background: rgba(255,255,255,.03); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.ac-body { padding: 22px; display: flex; flex-direction: column; gap: 18px; }
+.fg label { display: block; font-size: .7rem; font-weight: 800; text-transform: uppercase; color: var(--text-2); margin-bottom: 7px; }
+.fg input[type=text], .fg input[type=url], .fg select, .fg textarea { width: 100%; background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.1); border-radius: 5px; color: var(--text); font-family: var(--font); font-size: .9rem; padding: 10px 14px; outline: none; }
+.fg input:focus, .fg select:focus, .fg textarea:focus { border-color: var(--ac); }
+.fg textarea { min-height: 260px; line-height: 1.7; }
+.frow { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ac-actions { position: sticky; bottom: 0; background: rgba(7,9,15,.96); backdrop-filter: blur(10px); border-top: 1px solid var(--border); padding: 14px 22px; display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.btn-ac { padding: 10px 22px; border-radius: 4px; font-weight: 800; cursor: pointer; border: none; font-family: var(--font); font-size: .85rem; }
+.btn-pub { background: var(--ac); color: #000; }
+.btn-cancel { background: transparent; color: var(--text-3); border: 1px solid var(--border); text-decoration: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ac-wrap">
+    <div class="ac-topbar">
+        <a href="{{ url_for('admin_panel') }}" class="ac-back"><i class="fas fa-arrow-left"></i> Dashboard</a>
+        <h1>Edit Post</h1>
+    </div>
+
+    <form method="POST" action="{{ url_for('edit_post', post_id=post.id) }}">
+        <div class="ac-card">
+            <div class="ac-body">
+                <div class="frow">
+                    <div class="fg">
+                        <label>Title</label>
+                        <input type="text" name="title" value="{{ post.title }}" required>
+                    </div>
+                    <div class="fg">
+                        <label>Category</label>
+                        <select name="category_id" required>
+                            {% for cat in categories %}
+                            <option value="{{ cat.id }}" {% if post.category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="fg">
+                    <label>Excerpt</label>
+                    <textarea name="excerpt" rows="2" style="min-height:80px;">{{ post.excerpt or '' }}</textarea>
+                </div>
+
+                <div class="fg">
+                    <label>Featured Image URL / Video Cover</label>
+                    <input type="url" name="image" value="{{ post.featured_image or '' }}">
+                </div>
+
+                <div class="frow">
+                    <div class="fg">
+                        <label>Status</label>
+                        <select name="status">
+                            <option value="published" {% if post.status == 'published' %}selected{% endif %}>Published</option>
+                            <option value="draft" {% if post.status == 'draft' %}selected{% endif %}>Draft</option>
+                        </select>
+                    </div>
+                    <div class="fg">
+                        <label>Breaking News Banner?</label>
+                        <select name="is_breaking">
+                            <option value="">No</option>
+                            <option value="1" >Yes</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="fg">
+                    <label>Body Content (Markdown & Embeds)</label>
+                    <textarea name="content" required>{{ post.content }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="ac-actions">
+            <a href="{{ url_for('admin_panel') }}" class="btn-ac btn-cancel">Cancel</a>
+            <button type="submit" class="btn-ac btn-pub">Save Changes <i class="fas fa-check"></i></button>
+        </div>
+    </form>
+</div>
+{% endblock %}

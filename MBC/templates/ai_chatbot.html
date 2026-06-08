@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ TRY AI – Interactive Workspace Channel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,400&family=Playfair+Display:ital,wght@0,700;0,800;1,700&swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg: #07090e; --surface: rgba(255,255,255,0.025); --border: rgba(255,255,255,0.07);
+            --accent: #00E5FF; --accent2: #BF5AF2; --text: #dde4f0; --muted: #5a6a8a;
+            --good: #34D399; --bad: #FB7185; --warn: #FBBF24; --radius: 12px;
+            --font-ui: 'DM Sans', sans-serif; --font-heading: 'Syne', sans-serif;
+            --font-serif: 'Playfair Display', serif;
+        }
+        body { background: var(--bg); color: var(--text); font-family: var(--font-ui); display: flex; flex-direction: column; min-height: 100vh; overflow-x: hidden; }
+
+        /* Layout Framework */
+        .chat-container { flex: 1; max-width: 1200px; width: 100%; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: 300px 1fr; gap: 24px; height: calc(100vh - 65px); }
+        .sidebar { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 20px; overflow-y: auto; }
+        .chat-main { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); display: flex; flex-direction: column; overflow: hidden; position: relative; }
+
+        /* Sidebar Components */
+        .brand-header h1 { font-family: var(--font-heading); font-size: 1.4rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 8px; }
+        .brand-header h1 span { color: var(--accent); }
+        .chips-grid { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+        .chip { background: rgba(255,255,255,0.02); border: 1px solid var(--border); padding: 12px; border-radius: 8px; font-size: 0.85rem; color: var(--text); cursor: pointer; text-align: left; transition: all 0.2s; }
+        .chip:hover { border-color: var(--accent); background: rgba(0,229,255,0.04); transform: translateX(2px); }
+
+        /* Messaging Arena */
+        .messages-area { flex: 1; padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; scroll-behavior: smooth; }
+        .msg-wrapper { display: flex; width: 100%; margin-bottom: 4px; }
+        .msg-wrapper.user { justify-content: flex-end; }
+        .msg-bubble { max-width: 88%; padding: 16px 20px; border-radius: var(--radius); position: relative; line-height: 1.7; font-size: 0.95rem; }
+        .msg-wrapper.user .msg-bubble { background: linear-gradient(135deg, rgba(0,229,255,0.15), rgba(191,90,242,0.15)); border: 1px solid rgba(0,229,255,0.25); border-bottom-right-radius: 2px; color: #fff; }
+        .msg-wrapper.bot .msg-bubble { background: rgba(255,255,255,0.015); border: 1px solid var(--border); border-bottom-left-radius: 2px; width: 100%; }
+
+        /* Input Bar */
+        .input-area { padding: 16px 24px; background: rgba(7,9,14,0.5); border-top: 1px solid var(--border); display: flex; gap: 12px; align-items: center; }
+        .input-wrapper { flex: 1; position: relative; display: flex; align-items: center; }
+        .input-wrapper input { width: 100%; background: rgba(255,255,255,0.03); border: 1px solid var(--border); padding: 14px 20px; border-radius: 30px; color: #fff; font-family: var(--font-ui); font-size: 0.95rem; outline: none; transition: border-color 0.2s; }
+        .input-wrapper input:focus { border-color: var(--accent); }
+        .input-wrapper input::placeholder { color: var(--muted); }
+        .send-btn { background: var(--accent); color: #000; border: none; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1rem; transition: transform 0.2s; flex-shrink: 0; }
+        .send-btn:hover { transform: scale(1.05); opacity: 0.9; }
+        .send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+        /* Rendered Output Tokens */
+        .rendered-title { font-family: var(--font-serif); font-size: 2rem; font-weight: 800; color: #fff; margin: 8px 0 20px; line-height: 1.25; }
+        .rendered-h2 { font-family: var(--font-heading); font-size: 1.1rem; font-weight: 700; color: var(--accent); margin: 28px 0 12px; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid rgba(0,229,255,0.12); padding-bottom: 8px; }
+        .rendered-h3 { font-family: var(--font-heading); font-size: 1rem; font-weight: 600; color: var(--accent2); margin: 18px 0 8px; }
+        .rendered-p { margin: 10px 0; line-height: 1.75; }
+
+        .insight-box { background: rgba(255,191,36,0.05); border-left: 4px solid var(--warn); padding: 14px 16px; border-radius: 0 6px 6px 0; margin: 16px 0; font-style: italic; color: #fce7b2; line-height: 1.6; }
+        .tip-box { background: rgba(191,90,242,0.05); border-left: 4px solid var(--accent2); padding: 14px 16px; border-radius: 0 6px 6px 0; margin: 16px 0; color: #ebd3fa; line-height: 1.6; }
+        .indicator { display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; border-radius: 6px; margin: 8px 0; font-size: 0.9rem; line-height: 1.5; }
+        .indicator.good { background: rgba(52,211,153,0.06); border: 1px solid rgba(52,211,153,0.2); color: #a7f3d0; }
+        .indicator.bad  { background: rgba(251,113,133,0.06); border: 1px solid rgba(251,113,133,0.2); color: #fecdd3; }
+
+        .exec-summary-panel { background: rgba(0,229,255,0.03); border: 1px solid rgba(0,229,255,0.15); border-top: 3px solid var(--accent); padding: 20px 24px; border-radius: 6px; margin-bottom: 24px; }
+        .exec-summary-panel .exec-title { font-family: var(--font-heading); font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; color: var(--accent); margin-bottom: 14px; }
+        .exec-summary-panel ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+        .exec-summary-panel li { padding-left: 22px; position: relative; line-height: 1.6; font-size: 0.9rem; }
+        .exec-summary-panel li::before { content: "✦"; position: absolute; left: 0; color: var(--accent); font-size: 0.7rem; top: 4px; }
+
+        /* Code blocks */
+        .code-block { background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 16px; margin: 16px 0; overflow-x: auto; font-family: 'Courier New', monospace; font-size: 0.85rem; color: #a8d8a8; line-height: 1.6; white-space: pre; }
+        .code-inline { background: rgba(0,0,0,0.4); padding: 2px 7px; border-radius: 4px; font-family: 'Courier New', monospace; font-size: 0.85em; color: var(--accent); }
+
+        /* Markdown table */
+        .md-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.88rem; }
+        .md-table th { background: rgba(0,229,255,0.08); color: var(--accent); font-family: var(--font-heading); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; padding: 10px 14px; text-align: left; border-bottom: 1px solid rgba(0,229,255,0.2); }
+        .md-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: top; }
+        .md-table tr:last-child td { border-bottom: none; }
+        .md-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+        /* Blockquote */
+        blockquote { border-left: 3px solid var(--accent2); padding: 12px 16px; margin: 16px 0; color: #c4b5d4; font-style: italic; background: rgba(191,90,242,0.03); border-radius: 0 6px 6px 0; }
+
+        /* Drop cap */
+        .dropcap-wrap::first-letter, .dropcap-letter { font-family: var(--font-serif); font-size: 3.5rem; font-weight: 800; float: left; line-height: 0.8; margin: 4px 8px 0 0; color: var(--accent); }
+
+        /* Media slots */
+        .slot-img-wrap { margin: 20px 0; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); position: relative; }
+        .slot-img { width: 100%; max-height: 380px; object-fit: cover; display: block; }
+        .slot-img-credit { position: absolute; bottom: 8px; right: 10px; background: rgba(0,0,0,0.65); padding: 4px 9px; border-radius: 4px; font-size: 0.7rem; color: #ccc; }
+        .slot-img-credit a { color: var(--accent); text-decoration: none; }
+
+        .video-btn-container { margin: 20px 0; }
+        .video-btn { display: inline-flex; align-items: center; gap: 10px; background: #c4302b; color: #fff; font-weight: 700; padding: 13px 26px; border-radius: 30px; text-decoration: none; font-size: 0.9rem; transition: transform 0.2s, box-shadow 0.2s; }
+        .video-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(255,0,0,0.3); }
+
+        /* Typing indicator */
+        .typing-indicator { display: none; padding: 12px 20px; background: rgba(255,255,255,0.01); border: 1px solid var(--border); border-radius: 20px; width: fit-content; margin: 0 0 10px 0; }
+        .typing-dots { display: flex; gap: 4px; }
+        .typing-dots span { width: 6px; height: 6px; background: var(--muted); border-radius: 50%; animation: blink-dot 1.4s infinite both; }
+        .typing-dots span:nth-child(2) { animation-delay: .2s; }
+        .typing-dots span:nth-child(3) { animation-delay: .4s; }
+        @keyframes blink-dot { 0%,100% { opacity:.2; } 20% { opacity:1; } }
+
+        /* Navbar */
+        .ai-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 40px; border-bottom: 1px solid var(--border); background: rgba(7,9,14,0.9); backdrop-filter: blur(8px); position: sticky; top: 0; z-index: 10; }
+        .back-home-btn { display: flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 700; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px; text-decoration: none; transition: color 0.2s; }
+        .back-home-btn:hover { color: var(--accent); }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 5px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 4px; }
+
+        @media (max-width: 768px) {
+            .chat-container { grid-template-columns: 1fr; height: auto; }
+            .sidebar { display: none; }
+            .ai-header { padding: 12px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="ai-header">
+        <a href="{{ url_for('home') }}" class="back-home-btn">← Back to MBC Broadcast Network</a>
+        <div style="font-weight: 800; font-family: var(--font-heading); font-size: 1.1rem; color: #fff;">✨ TRY AI Channel</div>
+    </header>
+
+    <div class="chat-container">
+        <aside class="sidebar">
+            <div class="brand-header">
+                <h1>✨ TRY <span>AI</span></h1>
+                <p style="font-size: 0.78rem; color: var(--muted); margin-top: 4px;">MBC Multi-Agent Strategy Matrix</p>
+            </div>
+            <hr style="border: none; border-top: 1px solid var(--border);">
+            <div>
+                <h4 style="font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 12px;">Suggested Topics</h4>
+                <div class="chips-grid">
+                    <button class="chip" onclick="askChip('Explain the SMPTE ST 2110 IP video standard simply')">📡 Explain SMPTE ST 2110</button>
+                    <button class="chip" onclick="askChip('What are the top 5 broadcast technology trends for 2026?')">📊 2026 Broadcast Trends</button>
+                    <button class="chip" onclick="askChip('How does AI automated metadata tagging work inside modern media files?')">🤖 AI Metadata Tagging</button>
+                </div>
+            </div>
+            <div style="margin-top: auto; font-size: 0.75rem; color: var(--muted); text-align: center; border-top: 1px solid var(--border); padding-top: 16px;">
+                Return to <a href="{{ url_for('home') }}" style="color: var(--accent); font-weight: 700;">MBC Articles Feed</a>
+            </div>
+        </aside>
+
+        <main class="chat-main">
+            <div class="messages-area" id="chatMessages">
+                <div class="msg-wrapper bot">
+                    <div class="msg-bubble">
+                        Welcome to the <strong>MBC AI Curation Engine</strong>. I'm optimised to write publish-ready breakdowns, verify workflows, and analyse media economics. What track are we broadcasting tonight?
+                    </div>
+                </div>
+            </div>
+
+            <div class="typing-indicator" id="typing">
+                <div class="typing-dots"><span></span><span></span><span></span></div>
+            </div>
+
+            <div class="input-area">
+                <div class="input-wrapper">
+                    <input type="text" id="userInput" placeholder="Ask anything about finance, tech, media or automation..." onkeydown="if(event.key==='Enter' && !event.shiftKey) sendMessage()">
+                </div>
+                <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+    // ── Conversation history (last 8 turns sent with each request) ──
+    const chatHistory = [];
+
+    // ── Token parser ──────────────────────────────────────────────
+    function parseTokens(rawText, images = []) {
+        if (!rawText) return "";
+
+        // Escape HTML before any processing
+        let html = rawText
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+
+        // 1. Fenced code blocks  ```lang\n...\n```
+        html = html.replace(/```[\w]*\n?([\s\S]*?)```/g, (_, code) => {
+            const decoded = code
+                .replace(/&amp;/g, "&")
+                .replace(/&lt;/g, "<")
+                .replace(/&gt;/g, ">");
+            return `<div class="code-block">${decoded.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</div>`;
+        });
+
+        // 2. Executive Summary block  ## EXECUTIVE_SUMMARY ... ---
+        html = html.replace(
+            /## EXECUTIVE_SUMMARY\s*([\s\S]*?)(?=\n---|\n##|$)/,
+            (_, body) => {
+                const lines = body.split("\n").map(l => l.trim()).filter(Boolean);
+                const items = lines
+                    .filter(l => /^[*\-]/.test(l))
+                    .map(l => {
+                        const cleaned = l.replace(/^[*\-]\s*/, "").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+                        return `<li>${cleaned}</li>`;
+                    }).join("");
+                return `<div class="exec-summary-panel"><div class="exec-title">Executive Summary</div><ul>${items}</ul></div>`;
+            }
+        );
+        // Remove trailing --- after exec summary if present
+        html = html.replace(/^---\s*$/m, "");
+
+        // 3. DROPCAP:[Letter]:[rest of paragraph]
+        html = html.replace(/DROPCAP:([A-Z]):(.*)/g, (_, letter, rest) => {
+            return `<p class="rendered-p"><span style="font-family:var(--font-serif);font-size:3.2rem;font-weight:800;float:left;line-height:0.85;margin:4px 8px 0 0;color:var(--accent)">${letter}</span>${rest}</p>`;
+        });
+
+        // 4. IMAGE_SLOT: — replace inline with Pexels image in order
+        let imgIndex = 0;
+        html = html.replace(/IMAGE_SLOT(?:_\d+)?:\s*([^\n<]+)/g, () => {
+            const img = images[imgIndex++];
+            if (!img || !img.url) return "";
+            return `<div class="slot-img-wrap">
+                <img src="${img.url}" class="slot-img" alt="${img.alt || ""}">
+                <div class="slot-img-credit">Photo: ${img.photographer} &nbsp;·&nbsp; <a href="${img.pexels_url}" target="_blank" rel="noopener">Pexels</a></div>
+            </div>`;
+        });
+
+        // 5. VIDEO_SLOT — remove from text body (video button appended separately)
+        html = html.replace(/VIDEO_SLOT(?:_\d+)?:\s*([^\n<]+)/g, "");
+
+        // 6. Block-level rich tokens (must come before inline bold)
+        html = html.replace(/\*\*KEY INSIGHT:\*\*\s*([^\n]+)/g,
+            '<div class="insight-box">💡 <b>Key Insight:</b> $1</div>');
+        html = html.replace(/\*\*PRO TIP:\*\*\s*([^\n]+)/g,
+            '<div class="tip-box">⚡ <b>Pro Tip:</b> $1</div>');
+        html = html.replace(/^GOOD:\s*(.+)$/gm,
+            '<div class="indicator good"><span style="font-size:1rem">✅</span> $1</div>');
+        html = html.replace(/^BAD:\s*(.+)$/gm,
+            '<div class="indicator bad"><span style="font-size:1rem">❌</span> $1</div>');
+
+        // 7. Markdown tables
+        html = html.replace(/((?:\|[^\n]+\|\n?)+)/g, (block) => {
+            const rows = block.trim().split("\n").filter(r => r.trim());
+            if (rows.length < 2) return block;
+            let tableHtml = '<table class="md-table">';
+            rows.forEach((row, i) => {
+                // Skip separator rows like |---|---|
+                if (/^\|[\s\-|:]+\|$/.test(row.trim())) return;
+                const cells = row.split("|").slice(1, -1).map(c => c.trim());
+                const tag = i === 0 ? "th" : "td";
+                tableHtml += "<tr>" + cells.map(c => `<${tag}>${c}</${tag}>`).join("") + "</tr>";
+            });
+            tableHtml += "</table>";
+            return tableHtml;
+        });
+
+        // 8. Headings (after exec summary is already removed)
+        html = html.replace(/^# (.+)$/gm, '<h1 class="rendered-title">$1</h1>');
+        html = html.replace(/^## (.+)$/gm, '<h2 class="rendered-h2">$1</h2>');
+        html = html.replace(/^### (.+)$/gm, '<h3 class="rendered-h3">$1</h3>');
+
+        // 9. Blockquote
+        html = html.replace(/^&gt;\s*(.+)$/gm, '<blockquote>$1</blockquote>');
+
+        // 10. Inline formatting (bold, italic, inline code)
+        html = html.replace(/`([^`\n]+)`/g, '<code class="code-inline">$1</code>');
+        html = html.replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
+        html = html.replace(/\*([^*\n]+)\*/g, '<i>$1</i>');
+
+        // 11. Numbered and bullet lists
+        html = html.replace(/((?:^\d+\.\s.+\n?)+)/gm, (block) => {
+            const items = block.trim().split("\n").map(l => `<li>${l.replace(/^\d+\.\s/, "")}</li>`).join("");
+            return `<ol style="padding-left:20px;margin:10px 0;display:flex;flex-direction:column;gap:6px">${items}</ol>`;
+        });
+        html = html.replace(/((?:^[-*]\s.+\n?)+)/gm, (block) => {
+            const items = block.trim().split("\n").map(l => `<li>${l.replace(/^[-*]\s/, "")}</li>`).join("");
+            return `<ul style="padding-left:20px;margin:10px 0;display:flex;flex-direction:column;gap:6px">${items}</ul>`;
+        });
+
+        // 12. Paragraphs — wrap plain text lines
+        html = html.replace(/\n{2,}/g, "</p><p class='rendered-p'>");
+        html = "<p class='rendered-p'>" + html + "</p>";
+
+        // 13. Single newlines → <br> (inside paragraphs)
+        html = html.replace(/([^>])\n([^<])/g, "$1<br>$2");
+
+        // 14. Clean empty paragraphs
+        html = html.replace(/<p class='rendered-p'>\s*<\/p>/g, "");
+
+        return html;
+    }
+
+    // ── Message renderer ─────────────────────────────────────────
+    function addMessage(text, sender, images = [], videoUrl = "") {
+        const wrap = document.createElement("div");
+        wrap.className = "msg-wrapper " + sender;
+        const bubble = document.createElement("div");
+        bubble.className = "msg-bubble";
+
+        if (sender === "bot") {
+            // Parsed rich HTML with images injected at IMAGE_SLOT positions
+            bubble.innerHTML = parseTokens(text, images);
+
+            // Append video button after content if we have a URL
+            if (videoUrl) {
+                const vidWrap = document.createElement("div");
+                vidWrap.className = "video-btn-container";
+                vidWrap.innerHTML = `<a href="${videoUrl}" target="_blank" rel="noopener" class="video-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg>
+                    Watch Video Tutorial
+                </a>`;
+                bubble.appendChild(vidWrap);
+            }
+        } else {
+            // User messages: plain text, no parsing
+            bubble.textContent = text;
+        }
+
+        wrap.appendChild(bubble);
+        const msgArea = document.getElementById("chatMessages");
+        msgArea.appendChild(wrap);
+        msgArea.scrollTop = msgArea.scrollHeight;
+    }
+
+    // ── Send message ──────────────────────────────────────────────
+    async function sendMessage() {
+        const input   = document.getElementById("userInput");
+        const sendBtn = document.getElementById("sendBtn");
+        const msg     = input.value.trim();
+        if (!msg || sendBtn.disabled) return;
+
+        addMessage(msg, "user");
+        input.value = "";
+        sendBtn.disabled = true;
+
+        // Add user turn to history
+        chatHistory.push({ role: "user", content: msg });
+
+        const typing  = document.getElementById("typing");
+        const msgArea = document.getElementById("chatMessages");
+        typing.style.display = "block";
+        msgArea.scrollTop = msgArea.scrollHeight;
+
+        try {
+            const res = await fetch("/api/ai/chat", {
+                method:  "POST",
+                headers: { "Content-Type": "application/json" },
+                body:    JSON.stringify({
+                    message: msg,
+                    history: chatHistory.slice(-8)   // send last 8 turns for context
+                })
+            });
+
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+
+            typing.style.display = "none";
+
+            const botText  = data.response  || "System pipeline idling. Please try again.";
+            const images   = data.images    || [];
+            const videoUrl = data.video_url || "";   // updated key from ai_service.py
+
+            addMessage(botText, "bot", images, videoUrl);
+
+            // Add assistant turn to history
+            chatHistory.push({ role: "assistant", content: botText });
+
+            // Keep history bounded to 20 turns
+            if (chatHistory.length > 20) chatHistory.splice(0, 2);
+
+        } catch (e) {
+            typing.style.display = "none";
+            addMessage("Connection interrupted. Please retry pipeline execution.", "bot");
+            console.error("Chat error:", e);
+        }
+
+        sendBtn.disabled = false;
+        input.focus();
+    }
+
+    function askChip(q) {
+        document.getElementById("userInput").value = q;
+        sendMessage();
+    }
+    </script>
+</body>
+</html>

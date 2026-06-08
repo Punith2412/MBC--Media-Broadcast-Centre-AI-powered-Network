@@ -1,0 +1,457 @@
+{% extends "base.html" %}
+{% block title %}Add Content — MBC Admin{% endblock %}
+{% block head %}
+<style>
+.ac-wrap { max-width: 900px; margin: 0 auto; padding: 36px 20px 100px; }
+
+/* Top bar */
+.ac-topbar {
+    display: flex; align-items: center; gap: 14px;
+    padding-bottom: 22px; border-bottom: 1px solid var(--border); margin-bottom: 28px;
+}
+.ac-back {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--text-2); font-size: .8rem; font-weight: 700;
+    border: 1px solid var(--border); padding: 6px 13px; border-radius: 4px;
+    transition: all var(--trans);
+}
+.ac-back:hover { color: var(--text); border-color: rgba(255,255,255,.2); }
+.ac-topbar h1 { font-size: 1.6rem; font-weight: 900; letter-spacing: -.03em; margin: 0; }
+.ac-topbar h1 em { color: var(--ac); font-style: normal; }
+
+/* Type tabs */
+.type-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 24px; }
+.type-tab { position: relative; cursor: pointer; }
+.type-tab input { position: absolute; opacity: 0; width: 0; height: 0; }
+.type-tab-inner {
+    display: flex; align-items: center; gap: 12px; padding: 14px 18px;
+    background: rgba(255,255,255,.03); border: 2px solid var(--border);
+    border-radius: var(--radius); transition: all var(--trans);
+}
+.type-tab:hover .type-tab-inner { border-color: rgba(255,255,255,.15); background: rgba(255,255,255,.05); }
+.type-tab input:checked ~ .type-tab-inner { border-color: var(--ac); background: rgba(0,229,255,.06); }
+.type-tab.vtab input:checked ~ .type-tab-inner { border-color: var(--ac2); background: rgba(168,85,247,.06); }
+.type-tab.atab input:checked ~ .type-tab-inner { border-color: var(--green); background: rgba(34,201,142,.06); }
+.tab-icon {
+    width: 38px; height: 38px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; flex-shrink: 0;
+}
+.ti-article { background: rgba(0,229,255,.12); }
+.ti-video   { background: rgba(168,85,247,.12); }
+.ti-audio   { background: rgba(34,201,142,.12); }
+.type-tab-inner b    { font-size: .9rem; font-weight: 800; display: block; color: var(--text); }
+.type-tab-inner span { font-size: .72rem; color: var(--text-2); line-height: 1.3; }
+
+/* Form card */
+.ac-card {
+    background: rgba(255,255,255,.03); border: 1px solid var(--border);
+    border-radius: 8px; overflow: hidden;
+}
+.ac-card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 22px; border-bottom: 1px solid var(--border);
+}
+.ac-card-head h2 { font-size: .95rem; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 8px; }
+
+.st-badge {
+    font-size: .65rem; font-weight: 800; padding: 3px 10px;
+    border-radius: 20px; letter-spacing: .06em; text-transform: uppercase;
+}
+.st-draft { background: rgba(245,158,11,.12); color: #f59e0b; }
+.st-pub   { background: rgba(34,201,142,.12);  color: var(--green); }
+
+.ac-body { padding: 22px; display: flex; flex-direction: column; gap: 18px; }
+
+/* Form elements */
+.fg label {
+    display: block; font-size: .7rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: .08em;
+    color: var(--text-2); margin-bottom: 7px;
+}
+.fg label .req { color: var(--ac); }
+.fg input[type=text],
+.fg input[type=url],
+.fg select,
+.fg textarea {
+    width: 100%; background: rgba(0,0,0,.25);
+    border: 1px solid rgba(255,255,255,.1); border-radius: 5px;
+    color: var(--text); font-family: var(--font);
+    font-size: .9rem; padding: 10px 14px; outline: none;
+    transition: border-color var(--trans), box-shadow var(--trans); resize: vertical;
+}
+.fg input:focus, .fg select:focus, .fg textarea:focus {
+    border-color: var(--ac); box-shadow: 0 0 0 3px rgba(0,229,255,.08);
+}
+.fg textarea { min-height: 260px; line-height: 1.7; }
+.fg select {
+    appearance: none; cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a8aaa' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center;
+}
+.fg .hint { font-size: .73rem; color: var(--text-3); margin-top: 5px; line-height: 1.5; }
+.fg .hint code { background: rgba(0,0,0,.3); padding: 1px 5px; border-radius: 3px; font-family: var(--mono); font-size: .7rem; }
+.char-row { display: flex; justify-content: flex-end; margin-top: 4px; }
+.char-ct { font-size: .7rem; color: var(--text-3); font-family: var(--mono); }
+.char-ct.warn { color: #f59e0b; }
+.char-ct.over { color: var(--red); }
+
+/* Two-col */
+.frow { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 600px) { .frow, .type-tabs { grid-template-columns: 1fr; } }
+
+/* Image preview */
+.img-preview {
+    width: 100%; aspect-ratio: 16/6; object-fit: cover;
+    border-radius: 5px; display: none; margin-top: 8px; border: 1px solid var(--border);
+}
+.img-ph {
+    width: 100%; aspect-ratio: 16/6;
+    border: 2px dashed rgba(255,255,255,.08); border-radius: 5px;
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 6px; color: var(--text-3);
+    font-size: .8rem; margin-top: 8px;
+}
+
+/* Markdown toolbar */
+.md-bar {
+    display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 10px;
+    background: rgba(0,0,0,.2); border: 1px solid rgba(255,255,255,.08);
+    border-bottom: none; border-radius: 5px 5px 0 0;
+}
+.md-bar button {
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08);
+    border-radius: 4px; color: var(--text-2); font-size: .75rem;
+    font-family: var(--mono); padding: 4px 9px; cursor: pointer; transition: all var(--trans);
+}
+.md-bar button:hover { color: var(--text); border-color: var(--ac); background: rgba(0,229,255,.07); }
+.md-bar + textarea { border-radius: 0 0 5px 5px; }
+
+/* Conditional sections */
+.cond { display: none; }
+.cond.show { display: block; }
+
+/* Stream grid */
+.stream-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
+.sg-opt input { display: none; }
+.sg-opt label {
+    display: flex; flex-direction: column; gap: 3px; padding: 9px 12px;
+    background: rgba(0,0,0,.2); border: 1.5px solid rgba(255,255,255,.08);
+    border-radius: 5px; cursor: pointer; font-size: .8rem; font-weight: 700;
+    color: var(--text); transition: all var(--trans); text-transform: none; letter-spacing: 0;
+}
+.sg-opt label small { color: var(--text-3); font-size: .68rem; font-weight: 400; }
+.sg-opt input:checked + label { border-color: var(--green); background: rgba(34,201,142,.06); color: var(--green); }
+
+/* SEO collapsible */
+.seo-hd {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; background: rgba(0,0,0,.15);
+    border: 1px solid var(--border); border-radius: 5px;
+    cursor: pointer; font-size: .82rem; font-weight: 700;
+    color: var(--text-2); transition: color var(--trans); user-select: none;
+}
+.seo-hd:hover { color: var(--text); }
+.seo-body {
+    display: none; padding: 16px; background: rgba(0,0,0,.12);
+    border: 1px solid var(--border); border-top: none;
+    border-radius: 0 0 5px 5px;
+}
+.seo-body.open { display: block; }
+
+/* Sticky action bar */
+.ac-actions {
+    position: sticky; bottom: 0;
+    background: rgba(7,9,15,.96); backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border);
+    padding: 14px 22px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.ac-actions .ac-hint { font-size: .75rem; color: var(--text-3); flex: 1; }
+
+.btn-ac {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 10px 22px; border-radius: 4px;
+    font-family: var(--font); font-size: .85rem; font-weight: 800;
+    cursor: pointer; border: none; transition: opacity var(--trans), transform .1s;
+}
+.btn-ac:active { transform: scale(.97); }
+.btn-pub    { background: var(--ac); color: #000; }
+.btn-pub:hover { opacity: .88; }
+.btn-draft  { background: rgba(255,255,255,.06); color: var(--text); border: 1px solid var(--border); }
+.btn-draft:hover { background: rgba(255,255,255,.1); }
+.btn-cancel { background: transparent; color: var(--text-3); border: 1px solid var(--border); }
+.btn-cancel:hover { color: var(--text); }
+
+/* AI assistant panel */
+.ai-assist-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 8px 16px; border-radius: 4px;
+    background: rgba(168,85,247,.1); color: var(--ac2);
+    border: 1px solid rgba(168,85,247,.25);
+    font-size: .82rem; font-weight: 700; cursor: pointer;
+    transition: all var(--trans); font-family: var(--font);
+}
+.ai-assist-btn:hover { background: rgba(168,85,247,.2); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ac-wrap">
+
+    <!-- Top bar -->
+    <div class="ac-topbar">
+        <a href="{{ url_for('admin_panel') }}" class="ac-back"><i class="fas fa-arrow-left"></i> Dashboard</a>
+        <h1>Add <em>Content</em></h1>
+    </div>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=True) %}
+    {% if messages %}
+        {% for cat, msg in messages %}
+        <div class="flash-msg flash-{{ 'success' if cat == 'success' else ('error' if cat == 'error' else 'info') }}" style="margin-bottom:16px;">
+            <i class="fas fa-{{ 'check-circle' if cat == 'success' else 'circle-xmark' }}"></i>
+            {{ msg }}
+        </div>
+        {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('broadcast_news') }}" id="addForm" enctype="multipart/form-data">
+
+        <!-- Type selector tabs -->
+        <div class="type-tabs">
+            <label class="type-tab">
+                <input type="radio" name="_ctype" value="article" checked onchange="switchType('article')">
+                <div class="type-tab-inner">
+                    <div class="tab-icon ti-article"><i class="fas fa-newspaper" style="color:var(--ac)"></i></div>
+                    <div><b>Article</b><span>Written news story,<br>opinion or feature</span></div>
+                </div>
+            </label>
+            <label class="type-tab vtab">
+                <input type="radio" name="_ctype" value="video" onchange="switchType('video')">
+                <div class="type-tab-inner">
+                    <div class="tab-icon ti-video"><i class="fas fa-video" style="color:var(--ac2)"></i></div>
+                    <div><b>Video</b><span>YouTube, Vimeo<br>or external embed</span></div>
+                </div>
+            </label>
+            <label class="type-tab atab">
+                <input type="radio" name="_ctype" value="audio" onchange="switchType('audio')">
+                <div class="type-tab-inner">
+                    <div class="tab-icon ti-audio"><i class="fas fa-microphone" style="color:var(--green)"></i></div>
+                    <div><b>Audio</b><span>Live stream, podcast<br>or audio episode</span></div>
+                </div>
+            </label>
+        </div>
+
+        <!-- Form card -->
+        <div class="ac-card">
+            <div class="ac-card-head">
+                <h2 id="cardHeading"><i class="fas fa-newspaper" style="color:var(--ac)"></i> New Article</h2>
+                <span class="st-badge st-draft" id="stBadge">Draft</span>
+            </div>
+
+            <div class="ac-body">
+
+                <!-- Core fields -->
+                <div class="frow">
+                    <div class="fg">
+                        <label>Title <span class="req">*</span></label>
+                        <input type="text" name="title" id="titleIn" placeholder="Headline" required maxlength="120"
+                               oninput="cc('titleIn','titleCt',120)">
+                        <div class="char-row"><span class="char-ct" id="titleCt">0 / 120</span></div>
+                    </div>
+                    <div class="fg">
+                        <label>Category <span class="req">*</span></label>
+                        <select name="category_id" required>
+                            <option value="">— Select —</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat.id }}">{{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="fg">
+                    <label>Excerpt / Summary</label>
+                    <textarea name="excerpt" id="excIn" rows="2" placeholder="One or two sentence summary shown on cards and search results…" maxlength="300"
+                              oninput="cc('excIn','excCt',300)" style="min-height:80px;"></textarea>
+                    <div class="char-row"><span class="char-ct" id="excCt">0 / 300</span></div>
+                </div>
+
+                <div class="fg">
+                    <label>Featured Image URL</label>
+                    <input type="url" name="featured_image" id="imgUrlIn" placeholder="https://…"
+                           oninput="prevImg(this.value)">
+                    <img id="imgPrev" class="img-preview" alt="Preview">
+                    <div id="imgPh" class="img-ph"><i class="fas fa-image" style="font-size:1.6rem;margin-bottom:4px;"></i> Paste an image URL above to preview</div>
+                    <p class="hint">Use Unsplash, Pexels or your own CDN URL.</p>
+                </div>
+
+                <!-- Video URL (conditional) -->
+                <div class="fg cond" id="videoSec">
+                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                     <div>
+                         <label>Upload MP4 File <i class="fas fa-upload" style="color:var(--ac2)"></i></label>
+                         <input type="file" name="video_file" accept="video/mp4" style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.1); padding: 7px 10px; border-radius: 5px; width: 100%; color: var(--text);">
+                     </div>
+                     <div>
+                         <label>Or Paste Video URL</label>
+                         <input type="url" name="video_url" id="vidUrl" placeholder="https://...">
+                     </div>
+                 </div>
+                 <p class="hint" style="margin-top: 10px;">Upload an MP4 directly from your computer, or paste an external link.</p>
+                </div>
+
+                <!-- Audio stream (conditional) -->
+                <div class="cond" id="audioSec">
+                    <div class="fg">
+                        <label>Live Radio Station</label>
+                        <div class="stream-grid">
+                            {% for slug, lbl, desc in [
+                                ('news','MBC News','Rolling news'),
+                                ('tech','Tech Radio','Technology'),
+                                ('science','Science','Discovery'),
+                                ('health','Health','Wellbeing'),
+                                ('business','Business','Markets'),
+                                ('culture','Culture','Arts & ents'),
+                                ('crime','Crime','True crime'),
+                                ('history','History','Archive'),
+                                ('climate','Climate','Environment'),
+                                ('politics','Politics','Analysis'),
+                            ] %}
+                            <div class="sg-opt">
+                                <input type="radio" name="audio_stream" id="as_{{ slug }}" value="{{ slug }}">
+                                <label for="as_{{ slug }}">{{ lbl }}<small>{{ desc }}</small></label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="fg" style="margin-top:14px">
+                        <label>Or: External Audio / Podcast URL</label>
+                        <input type="url" name="audio_url" placeholder="https://example.com/episode.mp3">
+                        <p class="hint">Supports direct MP3 / OGG / AAC URLs.</p>
+                    </div>
+                </div>
+
+                <!-- Markdown body -->
+                <div class="fg">
+                    <label>Body Content <span class="req">*</span></label>
+                    <div class="md-bar">
+                        <button type="button" onclick="wr('**','**')"><b>B</b></button>
+                        <button type="button" onclick="wr('*','*')"><i>I</i></button>
+                        <button type="button" onclick="wr('\n\n## ','\n\n')">H2</button>
+                        <button type="button" onclick="wr('\n\n### ','\n\n')">H3</button>
+                        <button type="button" onclick="wr('\n- ','')">List</button>
+                        <button type="button" onclick="wr('\n> ','')">Quote</button>
+                        <button type="button" onclick="insLink()">Link</button>
+                        <button type="button" onclick="insVideo()"><i class="fas fa-play"></i> Embed</button>
+                        <button type="button" onclick="wr('\n\n---\n\n','')">HR</button>
+                    </div>
+                    <textarea name="content" id="bodyIn" placeholder="Write your full article here..."></textarea>
+                </div>
+
+                <!-- SEO / meta collapsible -->
+                <div>
+                    <div class="seo-hd" onclick="toggleSEO()">
+                        <span><i class="fas fa-gear" style="margin-right:7px;"></i>SEO &amp; Meta Options</span>
+                        <i class="fas fa-chevron-down" id="seoChev" style="font-size:.72rem;color:var(--text-3);transition:transform var(--trans);"></i>
+                    </div>
+                    <div class="seo-body" id="seoBody">
+                        <div class="frow">
+                            <div class="fg">
+                                <label>Breaking News</label>
+                                <select name="is_breaking">
+                                    <option value="">No</option>
+                                    <option value="1">Yes — show breaking banner</option>
+                                </select>
+                            </div>
+                            <div class="fg">
+                                <label>Author Display Name</label>
+                                <input type="text" name="author_display" placeholder="e.g. Jane Smith, World Affairs">
+                            </div>
+                        </div>
+                        <div class="fg" style="margin-top:0">
+                            <label>Custom Slug (URL)</label>
+                            <input type="text" name="custom_slug" placeholder="auto-generated if blank">
+                            <p class="hint">Lowercase letters, numbers and hyphens only.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- /ac-body -->
+        </div><!-- /ac-card -->
+
+        <!-- Sticky actions -->
+        <div class="ac-actions">
+            <span class="ac-hint" id="acHint">Markdown supported · Images via URL · Slug auto-generated</span>
+            <a href="{{ url_for('admin_panel') }}" class="btn-ac btn-cancel">Cancel</a>
+            <button type="submit" name="status" value="draft" class="btn-ac btn-draft" onclick="updateBadge('draft')">
+                <i class="fas fa-floppy-disk"></i> Save Draft
+            </button>
+            <button type="submit" name="status" value="published" class="btn-ac btn-pub" onclick="updateBadge('published')">
+                Publish Now <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+
+    </form>
+</div>
+
+<script>
+const TYPE_LABELS = {
+    article: ['<i class="fas fa-newspaper" style="color:var(--ac)"></i> New Article',  'Markdown supported · Images via URL · Slug auto-generated'],
+    video:   ['<i class="fas fa-video"     style="color:var(--ac2)"></i> New Video',   'Paste a YouTube or Vimeo embed URL · Add description below'],
+    audio:   ['<i class="fas fa-microphone" style="color:var(--green)"></i> New Audio','Choose a live stream or paste an audio URL · Add episode notes below'],
+};
+
+function switchType(t) {
+    document.getElementById('cardHeading').innerHTML = TYPE_LABELS[t][0];
+    document.getElementById('acHint').textContent    = TYPE_LABELS[t][1];
+    document.getElementById('videoSec').classList.toggle('show', t === 'video');
+    document.getElementById('audioSec').classList.toggle('show', t === 'audio');
+}
+
+function updateBadge(v) {
+    const b = document.getElementById('stBadge');
+    b.textContent = v === 'published' ? 'Published' : 'Draft';
+    b.className   = 'st-badge ' + (v === 'published' ? 'st-pub' : 'st-draft');
+}
+
+function prevImg(u) {
+    const img = document.getElementById('imgPrev');
+    const ph  = document.getElementById('imgPh');
+    if (u && u.startsWith('http')) {
+        img.src = u; img.style.display = 'block'; ph.style.display = 'none';
+    } else {
+        img.style.display = 'none'; ph.style.display = 'flex';
+    }
+}
+
+function cc(iid, cid, max) {
+    const n = document.getElementById(iid).value.length;
+    const el = document.getElementById(cid);
+    el.textContent = n + ' / ' + max;
+    el.className = 'char-ct' + (n > max ? ' over' : n > max * .85 ? ' warn' : '');
+}
+
+function wr(b, a) {
+    const ta = document.getElementById('bodyIn');
+    const s = ta.selectionStart, e = ta.selectionEnd;
+    const sel = ta.value.substring(s, e) || 'text';
+    ta.value = ta.value.substring(0, s) + b + sel + a + ta.value.substring(e);
+    ta.focus();
+    ta.setSelectionRange(s + b.length, s + b.length + sel.length);
+}
+function insLink()  { const u = prompt('URL:'); if (u) wr('[', ']('+u+')'); }
+function insVideo() {
+    const u = document.getElementById('vidUrl')?.value || prompt('YouTube/Vimeo embed URL:');
+    if (u) wr('\n<div class="video-embed-container">\n<iframe width="100%" height="450" src="'+u+'" frameborder="0" allowfullscreen></iframe>\n</div>\n', '');
+}
+
+function toggleSEO() {
+    const body = document.getElementById('seoBody');
+    const chev = document.getElementById('seoChev');
+    body.classList.toggle('open');
+    chev.style.transform = body.classList.contains('open') ? 'rotate(180deg)' : '';
+}
+</script>
+{% endblock %}

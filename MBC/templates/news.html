@@ -1,0 +1,857 @@
+{% extends "base.html" %}
+{% block title %}News – MBC Network{% endblock %}
+
+{% block head %}
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════════════════════════════
+   MBC NEWS PAGE  —  BBC-STYLE REDESIGN
+   ════════════════════════════════════════════════════════════ */
+
+/* ── Page shell ─────────────────────────────────────────── */
+.np { max-width: 1280px; margin: 0 auto; padding: 0 24px 100px; }
+
+/* ── Page header ─────────────────────────────────────────── */
+.np-header {
+    padding: 28px 0 0;
+    border-bottom: 3px solid var(--ac);
+    margin-bottom: 0;
+}
+.np-header-top {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    flex-wrap: wrap; gap: 16px; padding-bottom: 14px;
+}
+.np-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 900; color: var(--text);
+    line-height: 1; letter-spacing: -.5px;
+    margin: 0;
+}
+.np-title span { color: var(--ac); }
+.np-dateline {
+    font-size: .72rem; color: var(--text-3); font-weight: 500;
+    text-transform: uppercase; letter-spacing: 1px;
+    padding-bottom: 4px;
+}
+
+/* ── Search bar ─────────────────────────────────────────── */
+.np-search-wrap { position: relative; }
+.np-search-form {
+    display: flex; align-items: center;
+    background: rgba(255,255,255,.04);
+    border: 1px solid var(--border);
+    border-radius: 4px; overflow: hidden;
+    width: 260px; transition: border-color .15s;
+}
+.np-search-form:focus-within { border-color: var(--ac); }
+.np-search-input {
+    flex: 1; background: none; border: none; outline: none;
+    color: var(--text); font-family: 'DM Sans', var(--font); font-size: .84rem;
+    padding: 9px 12px;
+}
+.np-search-input::placeholder { color: var(--text-3); }
+.np-search-btn {
+    background: none; border: none; color: var(--text-3);
+    padding: 9px 14px; cursor: pointer; font-size: .88rem; transition: color .15s;
+}
+.np-search-btn:hover { color: var(--ac); }
+
+/* ── Category nav strip ─────────────────────────────────── */
+.np-cat-nav {
+    display: flex; gap: 0; overflow-x: auto;
+    border-bottom: 1px solid var(--border);
+    scrollbar-width: none; -ms-overflow-style: none;
+    margin-bottom: 32px;
+}
+.np-cat-nav::-webkit-scrollbar { display: none; }
+.np-cat-link {
+    padding: 13px 18px; font-size: .78rem; font-weight: 700;
+    color: var(--text-2); text-decoration: none; white-space: nowrap;
+    border-bottom: 3px solid transparent; margin-bottom: -1px;
+    transition: all .15s; font-family: 'DM Sans', sans-serif;
+    letter-spacing: .3px;
+}
+.np-cat-link:hover { color: var(--text); border-bottom-color: var(--border); }
+.np-cat-link.active {
+    color: var(--ac); border-bottom-color: var(--ac); font-weight: 800;
+}
+
+/* ── Section labels ─────────────────────────────────────── */
+.sec-lbl {
+    font-family: 'DM Sans', sans-serif;
+    font-size: .62rem; font-weight: 800; letter-spacing: 3px;
+    text-transform: uppercase; color: var(--ac);
+    display: flex; align-items: center; gap: 10px;
+    margin: 40px 0 20px;
+}
+.sec-lbl::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+}
+.sec-lbl a {
+    font-size: .68rem; color: var(--text-3); font-weight: 600;
+    letter-spacing: 0; text-decoration: none; margin-left: auto;
+}
+.sec-lbl a:hover { color: var(--ac); }
+
+/* ══════════════════════════════════════════════════════════
+   LEAD STORY  (BBC-style: big image left + stacked right)
+   ══════════════════════════════════════════════════════════ */
+.lead-block {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 2px; background: var(--border);
+    border-radius: 4px; overflow: hidden;
+    margin-bottom: 2px;
+}
+@media(max-width:860px){ .lead-block{grid-template-columns:1fr} }
+
+/* Lead main story */
+.lead-main {
+    position: relative; overflow: hidden;
+    background: #0a0a0f; min-height: 460px;
+    display: flex; flex-direction: column;
+}
+.lead-main-img {
+    width: 100%; height: 100%; object-fit: cover;
+    position: absolute; top: 0; left: 0;
+    transition: transform .6s ease;
+}
+.lead-main:hover .lead-main-img { transform: scale(1.03); }
+.lead-main-overlay {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(to top, rgba(0,0,0,.95) 0%, rgba(0,0,0,.6) 60%, transparent 100%);
+    padding: 48px 28px 28px;
+}
+.lead-cat-badge {
+    font-size: .58rem; font-weight: 800; letter-spacing: 2px;
+    text-transform: uppercase; color: #000;
+    background: var(--ac); padding: 4px 10px;
+    border-radius: 2px; display: inline-block; margin-bottom: 12px;
+}
+.lead-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(1.4rem, 2.8vw, 2.1rem);
+    font-weight: 800; color: #fff; line-height: 1.2;
+    margin: 0 0 12px; letter-spacing: -.2px;
+}
+.lead-excerpt {
+    font-size: .88rem; color: rgba(255,255,255,.72);
+    line-height: 1.5; margin: 0 0 14px;
+    display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden;
+}
+.lead-meta {
+    font-size: .7rem; color: rgba(255,255,255,.5);
+    display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+}
+
+/* Lead right column — 3 stacked stories */
+.lead-stack { display: flex; flex-direction: column; gap: 2px; }
+.lead-stack-item {
+    flex: 1; position: relative; overflow: hidden;
+    background: #0d0d14; min-height: 148px;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    text-decoration: none;
+}
+.lead-stack-item img {
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform .4s ease; opacity: .75;
+}
+.lead-stack-item:hover img { transform: scale(1.05); opacity: .9; }
+.lead-stack-overlay {
+    position: relative; z-index: 1;
+    background: linear-gradient(to top, rgba(0,0,0,.9) 0%, transparent 100%);
+    padding: 28px 16px 14px;
+}
+.lead-stack-cat {
+    font-size: .56rem; font-weight: 800; letter-spacing: 1.8px;
+    text-transform: uppercase; color: var(--ac); margin-bottom: 5px;
+}
+.lead-stack-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: .92rem; font-weight: 700; color: #fff;
+    line-height: 1.3; margin: 0 0 5px;
+    transition: color .15s;
+}
+.lead-stack-item:hover .lead-stack-title { color: var(--ac); }
+.lead-stack-time { font-size: .62rem; color: rgba(255,255,255,.45); }
+
+/* ══════════════════════════════════════════════════════════
+   MAIN CONTENT + SIDEBAR  layout
+   ══════════════════════════════════════════════════════════ */
+.np-layout {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 48px; align-items: start;
+}
+@media(max-width:960px){ .np-layout{grid-template-columns:1fr} }
+
+/* ══════════════════════════════════════════════════════════
+   CARD ROW  (BBC-style horizontal story rows)
+   ══════════════════════════════════════════════════════════ */
+.card-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px; background: var(--border);
+    border-radius: 4px; overflow: hidden;
+}
+@media(max-width:680px){ .card-row{grid-template-columns:1fr} }
+
+.card-row-4 { grid-template-columns: repeat(4,1fr); }
+@media(max-width:860px){ .card-row-4{grid-template-columns:repeat(2,1fr)} }
+@media(max-width:480px){ .card-row-4{grid-template-columns:1fr} }
+
+.crd {
+    background: var(--bg-2); text-decoration: none;
+    display: flex; flex-direction: column;
+    transition: background .15s;
+}
+.crd:hover { background: #111722; }
+.crd-img {
+    position: relative; overflow: hidden;
+    padding-top: 58%; background: #080810;
+}
+.crd-img img {
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform .4s ease;
+}
+.crd:hover .crd-img img { transform: scale(1.06); }
+.crd-body { padding: 16px 18px 20px; flex: 1; display: flex; flex-direction: column; }
+.crd-cat {
+    font-size: .56rem; font-weight: 800; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--ac); margin-bottom: 7px;
+}
+.crd-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1rem; font-weight: 700; color: var(--text);
+    line-height: 1.35; flex: 1; margin: 0 0 10px;
+    transition: color .15s;
+}
+.crd:hover .crd-title { color: var(--ac); }
+.crd-excerpt {
+    font-size: .78rem; color: var(--text-2); line-height: 1.45;
+    margin: 0 0 10px;
+    display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden;
+}
+.crd-meta {
+    font-size: .63rem; color: var(--text-3);
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-top: auto; align-items: center; font-family: 'DM Sans', sans-serif;
+}
+.crd-meta-dot { opacity: .4; }
+
+/* ══════════════════════════════════════════════════════════
+   LIST ROWS  (text-heavy items below the fold)
+   ══════════════════════════════════════════════════════════ */
+.story-list {
+    border: 1px solid var(--border);
+    border-radius: 4px; overflow: hidden;
+}
+.story-item {
+    display: flex; gap: 16px; padding: 16px 18px;
+    border-bottom: 1px solid var(--border);
+    text-decoration: none; background: var(--bg-2);
+    transition: background .15s; align-items: flex-start;
+}
+.story-item:last-child { border-bottom: none; }
+.story-item:hover { background: #111722; }
+.story-thumb {
+    flex-shrink: 0; width: 120px; height: 76px;
+    border-radius: 3px; overflow: hidden; background: #0a0a0f;
+}
+.story-thumb img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform .3s ease;
+}
+.story-item:hover .story-thumb img { transform: scale(1.06); }
+.story-body { flex: 1; min-width: 0; }
+.story-cat {
+    font-size: .57rem; font-weight: 800; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--ac); margin-bottom: 5px;
+}
+.story-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: .95rem; font-weight: 700; color: var(--text);
+    line-height: 1.35; margin: 0 0 7px;
+    transition: color .15s;
+}
+.story-item:hover .story-title { color: var(--ac); }
+.story-excerpt {
+    font-size: .77rem; color: var(--text-2); line-height: 1.4;
+    margin: 0 0 7px;
+    display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden;
+}
+.story-meta {
+    font-size: .63rem; color: var(--text-3);
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+    font-family: 'DM Sans', sans-serif;
+}
+
+/* ══════════════════════════════════════════════════════════
+   TOPIC BAND  (coloured band like BBC's "More from…" strips)
+   ══════════════════════════════════════════════════════════ */
+.topic-band {
+    background: rgba(255,255,255,.03);
+    border: 1px solid var(--border); border-radius: 4px;
+    margin: 40px 0;
+}
+.topic-band-head {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 10px;
+}
+.topic-band-head h3 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: .7rem; font-weight: 800; letter-spacing: 2.5px;
+    text-transform: uppercase; color: var(--text-2); margin: 0;
+}
+.topic-band-head a {
+    font-size: .72rem; color: var(--ac); font-weight: 700;
+    text-decoration: none;
+}
+.topic-band-head a:hover { text-decoration: underline; }
+.topic-mini-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 0; background: var(--border);
+}
+.topic-mini-card {
+    background: var(--bg-2); text-decoration: none;
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    transition: background .15s;
+}
+.topic-mini-card:last-child { border-bottom: none; }
+.topic-mini-card:hover { background: #111722; }
+.topic-mini-img {
+    width: 72px; height: 50px; object-fit: cover;
+    border-radius: 3px; flex-shrink: 0; background: #0a0a0f;
+}
+.topic-mini-title {
+    font-size: .8rem; font-weight: 700; color: var(--text);
+    line-height: 1.3; transition: color .15s;
+    font-family: 'DM Sans', sans-serif;
+}
+.topic-mini-card:hover .topic-mini-title { color: var(--ac); }
+
+/* ══════════════════════════════════════════════════════════
+   SIDEBAR
+   ══════════════════════════════════════════════════════════ */
+.sb { position: sticky; top: 90px; }
+.sb-block {
+    border: 1px solid var(--border); border-radius: 4px;
+    overflow: hidden; margin-bottom: 24px;
+    background: var(--bg-2);
+}
+.sb-head {
+    padding: 13px 16px;
+    border-bottom: 3px solid var(--ac);
+    font-family: 'DM Sans', sans-serif;
+    font-size: .62rem; font-weight: 800; letter-spacing: 2.5px;
+    text-transform: uppercase; color: var(--text-2);
+    display: flex; align-items: center; justify-content: space-between;
+}
+.sb-head a {
+    font-size: .68rem; color: var(--ac); font-weight: 700;
+    letter-spacing: 0; text-decoration: none; text-transform: none;
+}
+.sb-head a:hover { text-decoration: underline; }
+
+/* Trending numbered list */
+.trend-row {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 13px 16px; border-bottom: 1px solid var(--border);
+    text-decoration: none; transition: background .15s;
+}
+.trend-row:last-child { border-bottom: none; }
+.trend-row:hover { background: rgba(255,255,255,.03); }
+.trend-n {
+    font-size: 1.1rem; font-weight: 900; color: rgba(255,255,255,.12);
+    min-width: 22px; flex-shrink: 0; line-height: 1.2;
+    font-family: 'Playfair Display', serif;
+}
+.trend-row:first-child .trend-n { color: var(--ac); }
+.trend-t {
+    font-size: .81rem; font-weight: 600; color: var(--text);
+    line-height: 1.35; transition: color .15s; font-family: 'DM Sans', sans-serif;
+}
+.trend-row:hover .trend-t { color: var(--ac); }
+.trend-cat { font-size: .6rem; color: var(--text-3); margin-top: 3px; font-weight: 500; }
+
+/* Categories block */
+.sb-topics {
+    padding: 14px 16px;
+    display: flex; flex-wrap: wrap; gap: 7px;
+}
+.sb-topic-pill {
+    padding: 5px 12px; border: 1px solid var(--border);
+    border-radius: 20px; font-size: .7rem; font-weight: 700;
+    color: var(--text-2); text-decoration: none;
+    transition: all .15s; font-family: 'DM Sans', sans-serif;
+}
+.sb-topic-pill:hover {
+    background: var(--ac); color: #000; border-color: var(--ac);
+}
+
+/* Newsletter */
+.sb-newsletter { padding: 16px; }
+.sb-newsletter p {
+    font-size: .78rem; color: var(--text-2);
+    line-height: 1.5; margin: 0 0 12px;
+    font-family: 'DM Sans', sans-serif;
+}
+.sb-nl-input {
+    width: 100%; background: rgba(255,255,255,.05);
+    border: 1px solid var(--border); border-radius: 4px;
+    padding: 9px 12px; color: var(--text);
+    font-size: .8rem; font-family: 'DM Sans', sans-serif;
+    outline: none; margin-bottom: 8px;
+    transition: border-color .15s; box-sizing: border-box;
+}
+.sb-nl-input:focus { border-color: var(--ac); }
+.sb-nl-btn {
+    width: 100%; background: var(--ac); color: #000;
+    border: none; border-radius: 4px; padding: 10px;
+    font-weight: 800; font-size: .8rem; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; transition: opacity .15s;
+}
+.sb-nl-btn:hover { opacity: .85; }
+
+/* ══════════════════════════════════════════════════════════
+   PAGINATION
+   ══════════════════════════════════════════════════════════ */
+.np-pager {
+    display: flex; align-items: center;
+    justify-content: space-between; flex-wrap: wrap;
+    gap: 12px; padding: 36px 0 0;
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+}
+.pager-side { display: flex; gap: 8px; }
+.pager-btn {
+    padding: 9px 22px; background: var(--bg-2);
+    border: 1px solid var(--border); border-radius: 4px;
+    color: var(--text); font-size: .82rem; font-weight: 700;
+    text-decoration: none; transition: all .15s;
+    font-family: 'DM Sans', sans-serif;
+}
+.pager-btn:hover { background: var(--ac); color: #000; border-color: var(--ac); }
+.pager-pages { display: flex; gap: 6px; }
+.pager-pg {
+    width: 38px; height: 38px; display: flex; align-items: center;
+    justify-content: center; background: var(--bg-2);
+    border: 1px solid var(--border); border-radius: 4px;
+    color: var(--text); font-size: .82rem; font-weight: 700;
+    text-decoration: none; transition: all .15s;
+    font-family: 'DM Sans', sans-serif;
+}
+.pager-pg:hover, .pager-pg.cur {
+    background: var(--ac); color: #000; border-color: var(--ac);
+}
+
+/* ── Search results overlay ─────────────────────────────── */
+.search-results-box {
+    display: none; position: absolute;
+    top: calc(100% + 6px); left: 0; right: 0;
+    background: rgba(10,13,24,.97); backdrop-filter: blur(16px);
+    border: 1px solid var(--border); border-radius: 6px;
+    box-shadow: 0 20px 40px rgba(0,0,0,.6); z-index: 2000;
+    max-height: 420px; overflow-y: auto; min-width: 320px;
+}
+.search-results-box.visible { display: block; }
+.search-result-item {
+    padding: 12px 16px; display: flex; align-items: flex-start;
+    gap: 12px; text-decoration: none;
+    border-bottom: 1px solid var(--border); transition: background .15s;
+}
+.search-result-item:last-child { border-bottom: none; }
+.search-result-item:hover { background: rgba(255,255,255,.04); }
+.search-result-thumb { width: 64px; height: 40px; object-fit: cover; border-radius: 3px; flex-shrink: 0; }
+.search-result-title { font-size: .85rem; font-weight: 700; color: var(--text); line-height: 1.3; transition: color .15s; font-family: 'DM Sans', sans-serif; }
+.search-result-item:hover .search-result-title { color: var(--ac); }
+.search-result-meta { font-size: .65rem; color: var(--text-3); margin-top: 3px; }
+.search-no-results { padding: 20px 16px; font-size: .85rem; color: var(--text-3); text-align: center; }
+.search-loading { padding: 16px; display: flex; align-items: center; gap: 10px; font-size: .82rem; color: var(--text-3); }
+.search-spinner { width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--ac);border-radius:50%;animation:spin .7s linear infinite; }
+@keyframes spin { to{transform:rotate(360deg)} }
+
+/* ── Empty state ─────────────────────────────────────────── */
+.np-empty { text-align:center; padding:80px 20px; }
+.np-empty h3 { font-size:1.2rem; margin:0 0 8px; color:var(--text-2); font-family:'Playfair Display',serif; }
+.np-empty p { font-size:.85rem; color:var(--text-3); }
+
+/* ── Utility ─────────────────────────────────────────────── */
+.views-badge { display:inline-flex; align-items:center; gap:3px; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(-5px)} to{opacity:1;transform:none} }
+.is-new { animation: fadeIn .35s ease; }
+
+/* Placeholder fallback for no image */
+.img-placeholder {
+    position: absolute; top:0;left:0;right:0;bottom:0;
+    background: linear-gradient(135deg, #0d0f1a 0%, #0a1020 100%);
+    display: flex; align-items: center; justify-content: center;
+}
+.img-placeholder i { font-size: 2rem; color: rgba(255,255,255,.08); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="np">
+
+  {# ── Page header ── #}
+  <div class="np-header">
+    <div class="np-header-top">
+      <div>
+        <div class="np-dateline">
+          <i class="far fa-calendar-alt" style="margin-right:5px;"></i>
+          {{ now.strftime('%A, %d %B %Y') if now else '' }}
+        </div>
+        <h1 class="np-title">MBC <span>News</span></h1>
+      </div>
+      <div class="np-search-wrap">
+        <form class="np-search-form" onsubmit="doSearchSubmit(event)">
+          <input type="text" id="newsSearchInput" class="np-search-input"
+                 placeholder="Search stories…" autocomplete="off"
+                 oninput="liveSearch(this.value)">
+          <button type="submit" class="np-search-btn"><i class="fas fa-magnifying-glass"></i></button>
+        </form>
+        <div class="search-results-box" id="searchResultsBox"></div>
+      </div>
+    </div>
+
+    {# Category nav #}
+    <nav class="np-cat-nav">
+      <a href="{{ url_for('live_news') }}"
+         class="np-cat-link {% if not active_cat %}active{% endif %}">All</a>
+      {% for cat in categories %}
+      <a href="{{ url_for('live_news', cat=cat.slug) }}"
+         class="np-cat-link {% if active_cat == cat.slug %}active{% endif %}">{{ cat.name }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+
+  {% if not posts %}
+  <div class="np-empty">
+    <h3>No stories yet</h3>
+    <p>Run <code>python auto_news_fetcher.py</code> to populate the news feed.</p>
+  </div>
+
+  {% else %}
+
+  {# ══ LEAD STORY BLOCK ══ #}
+  <div class="sec-lbl">Top Stories</div>
+  <div class="lead-block">
+    {# Main hero #}
+    {% set hero = posts[0] %}
+    <a href="{{ url_for('post', slug=hero.slug) }}" class="lead-main" style="text-decoration:none;">
+      {% if hero.featured_image %}
+      <img src="{{ hero.featured_image }}" alt="{{ hero.title }}" class="lead-main-img"
+           onerror="this.style.display='none'">
+      {% else %}
+      <div class="img-placeholder"><i class="fas fa-newspaper"></i></div>
+      {% endif %}
+      <div class="lead-main-overlay">
+        {% if hero.category %}<span class="lead-cat-badge">{{ hero.category.name }}</span>{% endif %}
+        <h2 class="lead-title">{{ hero.title }}</h2>
+        {% if hero.excerpt %}<p class="lead-excerpt">{{ hero.excerpt[:180] }}</p>{% endif %}
+        <div class="lead-meta">
+          <span>{{ hero.author_name or 'MBC Desk' }}</span>
+          <span style="opacity:.4;">·</span>
+          <span>{{ hero.created_at.strftime('%d %b %Y, %H:%M') }} UTC</span>
+          {% if hero.views %}<span style="opacity:.4;">·</span><span class="views-badge"><i class="fas fa-eye" style="opacity:.6;"></i> {{ hero.views }}</span>{% endif %}
+        </div>
+      </div>
+    </a>
+
+    {# Stacked right column (posts 1–3) #}
+    <div class="lead-stack">
+      {% for p in posts[1:4] %}
+      <a href="{{ url_for('post', slug=p.slug) }}" class="lead-stack-item">
+        {% if p.featured_image %}
+        <img src="{{ p.featured_image }}" alt="{{ p.title }}"
+             onerror="this.style.display='none'">
+        {% endif %}
+        <div class="lead-stack-overlay">
+          {% if p.category %}<div class="lead-stack-cat">{{ p.category.name }}</div>{% endif %}
+          <div class="lead-stack-title">{{ p.title }}</div>
+          <div class="lead-stack-time">{{ p.created_at.strftime('%d %b, %H:%M') }} UTC</div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  {# ══ MAIN LAYOUT: CONTENT + SIDEBAR ══ #}
+  <div class="np-layout">
+
+    {# ── LEFT COLUMN ── #}
+    <div>
+
+      {# Latest News — card row of 3 (posts 4–6) #}
+      {% if posts|length > 4 %}
+      <div class="sec-lbl">Latest News</div>
+      <div class="card-row" id="card-grid">
+        {% for p in posts[4:7] %}
+        <a href="{{ url_for('post', slug=p.slug) }}" class="crd" data-id="{{ p.id }}">
+          <div class="crd-img">
+            {% if p.featured_image %}
+            <img src="{{ p.featured_image }}" alt="{{ p.title }}" loading="lazy"
+                 onerror="this.parentNode.innerHTML='<div class=img-placeholder><i class=fas fa-newspaper></i></div>'">
+            {% else %}
+            <div class="img-placeholder"><i class="fas fa-newspaper"></i></div>
+            {% endif %}
+          </div>
+          <div class="crd-body">
+            {% if p.category %}<div class="crd-cat">{{ p.category.name }}</div>{% endif %}
+            <div class="crd-title">{{ p.title }}</div>
+            {% if p.excerpt %}<p class="crd-excerpt">{{ p.excerpt }}</p>{% endif %}
+            <div class="crd-meta">
+              <span>{{ p.author_name or 'MBC Desk' }}</span>
+              <span class="crd-meta-dot">·</span>
+              <span>{{ p.created_at.strftime('%d %b') }}</span>
+              {% if p.views %}<span class="crd-meta-dot">·</span><span class="views-badge"><i class="fas fa-eye"></i> {{ p.views }}</span>{% endif %}
+            </div>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {# More — 4-col card row (posts 7–10) #}
+      {% if posts|length > 7 %}
+      <div class="sec-lbl">More Stories</div>
+      <div class="card-row card-row-4">
+        {% for p in posts[7:11] %}
+        <a href="{{ url_for('post', slug=p.slug) }}" class="crd" data-id="{{ p.id }}">
+          <div class="crd-img">
+            {% if p.featured_image %}
+            <img src="{{ p.featured_image }}" alt="{{ p.title }}" loading="lazy"
+                 onerror="this.parentNode.innerHTML='<div class=img-placeholder><i class=fas fa-newspaper></i></div>'">
+            {% else %}
+            <div class="img-placeholder"><i class="fas fa-newspaper"></i></div>
+            {% endif %}
+          </div>
+          <div class="crd-body">
+            {% if p.category %}<div class="crd-cat">{{ p.category.name }}</div>{% endif %}
+            <div class="crd-title" style="font-size:.92rem;">{{ p.title }}</div>
+            <div class="crd-meta">
+              <span>{{ p.created_at.strftime('%d %b') }}</span>
+            </div>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {# Topic band — group by category (posts 11–14 under first category) #}
+      {% if posts|length > 11 %}
+      {% set band_posts = posts[11:15] %}
+      {% if band_posts %}
+      <div class="topic-band">
+        <div class="topic-band-head">
+          <h3>{{ band_posts[0].category.name if band_posts[0].category else 'More News' }}</h3>
+          {% if band_posts[0].category %}
+          <a href="{{ url_for('live_news', cat=band_posts[0].category.slug) }}">See all →</a>
+          {% endif %}
+        </div>
+        <div class="topic-mini-grid">
+          {% for p in band_posts %}
+          <a href="{{ url_for('post', slug=p.slug) }}" class="topic-mini-card">
+            {% if p.featured_image %}
+            <img src="{{ p.featured_image }}" alt="{{ p.title }}" class="topic-mini-img" loading="lazy"
+                 onerror="this.style.display='none'">
+            {% endif %}
+            <div class="topic-mini-title">{{ p.title }}</div>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+      {% endif %}
+
+      {# Story list (posts 15+) #}
+      {% if posts|length > 15 %}
+      <div class="sec-lbl">In Depth</div>
+      <div class="story-list" id="news-list">
+        {% for p in posts[15:] %}
+        <a href="{{ url_for('post', slug=p.slug) }}" class="story-item" data-id="{{ p.id }}">
+          {% if p.featured_image %}
+          <div class="story-thumb">
+            <img src="{{ p.featured_image }}" alt="{{ p.title }}" loading="lazy"
+                 onerror="this.parentNode.style.display='none'">
+          </div>
+          {% endif %}
+          <div class="story-body">
+            {% if p.category %}<div class="story-cat">{{ p.category.name }}</div>{% endif %}
+            <div class="story-title">{{ p.title }}</div>
+            {% if p.excerpt %}<p class="story-excerpt">{{ p.excerpt }}</p>{% endif %}
+            <div class="story-meta">
+              <span>{{ p.author_name or 'MBC Desk' }}</span>
+              <span style="opacity:.4;">·</span>
+              <span>{{ p.created_at.strftime('%d %b, %H:%M') }} UTC</span>
+              {% if p.views %}<span style="opacity:.4;">·</span><span class="views-badge"><i class="fas fa-eye"></i> {{ p.views }}</span>{% endif %}
+            </div>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+    </div>{# /left column #}
+
+    {# ── SIDEBAR ── #}
+    <aside class="sb">
+
+      {# Trending #}
+      <div class="sb-block">
+        <div class="sb-head">Trending Now</div>
+        {% set trending = posts | sort(attribute='views', reverse=True) %}
+        {% for p in trending[:8] %}
+        <a href="{{ url_for('post', slug=p.slug) }}" class="trend-row">
+          <span class="trend-n">{{ loop.index }}</span>
+          <div>
+            <div class="trend-t">{{ p.title }}</div>
+            {% if p.category %}<div class="trend-cat">{{ p.category.name }}</div>{% endif %}
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+
+      {# Browse topics #}
+      <div class="sb-block">
+        <div class="sb-head">Browse Topics</div>
+        <div class="sb-topics">
+          {% for cat in categories %}
+          <a href="{{ url_for('live_news', cat=cat.slug) }}" class="sb-topic-pill">{{ cat.name }}</a>
+          {% endfor %}
+        </div>
+      </div>
+
+      {# Newsletter #}
+      <div class="sb-block" style="border-color:rgba(0,229,255,.2);">
+        <div class="sb-head" style="border-bottom-color:var(--ac);color:var(--ac);">
+          <span><i class="fas fa-envelope" style="margin-right:6px;"></i>Newsletter</span>
+        </div>
+        <div class="sb-newsletter">
+          <p>Get the day's top stories delivered to your inbox — free, no spam.</p>
+          <form onsubmit="sbNewsletter(event,this)">
+            <input type="email" placeholder="your@email.com" required class="sb-nl-input">
+            <button type="submit" class="sb-nl-btn">Subscribe Free</button>
+          </form>
+        </div>
+      </div>
+
+    </aside>
+
+  </div>{# /np-layout #}
+
+  {% endif %}{# end if posts #}
+
+  {# ── Pagination ── #}
+  {% if pagination.pages > 1 %}
+  <div class="np-pager">
+    <div class="pager-side">
+      {% if pagination.has_prev %}
+      <a href="{{ url_for('live_news', page=pagination.prev_num, cat=active_cat) }}" class="pager-btn">← Previous</a>
+      {% endif %}
+    </div>
+    <div class="pager-pages">
+      {% for p_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+        {% if p_num %}
+          <a href="{{ url_for('live_news', page=p_num, cat=active_cat) }}"
+             class="pager-pg {% if p_num == pagination.page %}cur{% endif %}">{{ p_num }}</a>
+        {% else %}
+          <span style="padding:0 4px;color:var(--text-3);line-height:38px;">…</span>
+        {% endif %}
+      {% endfor %}
+    </div>
+    <div class="pager-side">
+      {% if pagination.has_next %}
+      <a href="{{ url_for('live_news', page=pagination.next_num, cat=active_cat) }}" class="pager-btn">Next →</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>{# /np #}
+
+<script>
+(function () {
+
+  /* ─── Live search (instant results) ──────────────────── */
+  let searchTimer = null;
+  const box = document.getElementById('searchResultsBox');
+
+  window.liveSearch = function (q) {
+    clearTimeout(searchTimer);
+    q = q.trim();
+    if (!q) { box.classList.remove('visible'); box.innerHTML = ''; return; }
+    box.classList.add('visible');
+    box.innerHTML = '<div class="search-loading"><div class="search-spinner"></div> Searching…</div>';
+    searchTimer = setTimeout(() => fetchSearch(q), 280);
+  };
+
+  async function fetchSearch(q) {
+    try {
+      const r = await fetch(`/api/news/search?q=${encodeURIComponent(q)}`);
+      if (!r.ok) throw new Error();
+      const d = await r.json();
+      if (!d.results || !d.results.length) {
+        box.innerHTML = `<div class="search-no-results">No results for "<strong>${q}</strong>"</div>`;
+        return;
+      }
+      box.innerHTML = d.results.map(a => `
+        <a href="${a.url}" class="search-result-item">
+          ${a.featured_image
+            ? `<img src="${a.featured_image}" class="search-result-thumb" alt="" onerror="this.style.display='none'">`
+            : ''}
+          <div>
+            <div class="search-result-title">${a.title}</div>
+            <div class="search-result-meta">${a.category_name} · ${a.time_ago}</div>
+          </div>
+        </a>`).join('');
+    } catch (_) {
+      box.innerHTML = '<div class="search-no-results">Search unavailable</div>';
+    }
+  }
+
+  window.doSearchSubmit = function (e) {
+    e.preventDefault();
+    const q = document.getElementById('newsSearchInput').value.trim();
+    if (q) window.location.href = '/search?q=' + encodeURIComponent(q);
+  };
+
+  /* Close search box when clicking outside */
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.np-search-form') && !e.target.closest('#searchResultsBox')) {
+      box.classList.remove('visible');
+    }
+  });
+
+  /* ─── Sidebar newsletter ────────────────────────────── */
+  window.sbNewsletter = function (e, form) {
+    e.preventDefault();
+    const btn = form.querySelector('button');
+    const inp = form.querySelector('input');
+    btn.textContent = 'Subscribing…'; btn.disabled = true;
+    fetch('/subscribe', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'email=' + encodeURIComponent(inp.value)
+    }).then(() => {
+      btn.textContent = '✓ Subscribed!';
+      inp.value = '';
+    }).catch(() => {
+      btn.textContent = 'Subscribe Free'; btn.disabled = false;
+    });
+  };
+
+})();
+</script>
+{% endblock %}

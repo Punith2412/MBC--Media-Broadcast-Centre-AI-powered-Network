@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+{% block title %}Create Account — MBC{% endblock %}
+
+{% block head %}
+<style>
+.auth-page {
+    min-height: calc(100vh - 200px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 48px 20px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(168,85,247,0.06) 0%, transparent 60%);
+}
+.auth-card {
+    width: 100%; max-width: 440px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--ac2);
+    border-radius: var(--radius);
+    padding: 40px 36px;
+}
+.auth-logo { display: flex; justify-content: center; margin-bottom: 24px; }
+.auth-logo .mbc-box { width: 36px; height: 36px; font-size: 1.15rem; }
+.auth-title { font-family: var(--serif); font-size: 1.6rem; font-weight: 900; color: #fff; text-align: center; margin-bottom: 6px; }
+.auth-sub { font-size: 0.82rem; color: var(--text-2); text-align: center; margin-bottom: 24px; }
+
+.auth-perks {
+    display: flex; flex-direction: column; gap: 7px;
+    margin-bottom: 24px; padding: 14px 16px;
+    background: rgba(168,85,247,0.07);
+    border: 1px solid rgba(168,85,247,0.18);
+    border-radius: var(--radius);
+}
+.auth-perk { display: flex; align-items: center; gap: 10px; font-size: 0.79rem; color: var(--text-2); font-weight: 600; }
+.auth-perk i { color: var(--ac); font-size: 0.72rem; }
+
+.flash-msg {
+    padding: 12px 14px; border-radius: var(--radius);
+    font-size: 0.83rem; font-weight: 600; margin-bottom: 18px;
+    display: flex; align-items: flex-start; gap: 9px; line-height: 1.5;
+}
+.flash-success { background: rgba(34,201,142,0.12); border: 1px solid rgba(34,201,142,0.3); color: var(--green); }
+.flash-error   { background: rgba(230,57,70,0.12);  border: 1px solid rgba(230,57,70,0.3);  color: #ff6b7a; }
+.flash-msg i   { margin-top: 2px; flex-shrink: 0; }
+
+.auth-field { margin-bottom: 18px; }
+.auth-field label {
+    display: block; font-size: 0.68rem; font-weight: 800;
+    color: var(--text-3); text-transform: uppercase; letter-spacing: 1.4px; margin-bottom: 7px;
+}
+.input-wrap { position: relative; }
+.auth-field input {
+    width: 100%; background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    color: var(--text); font-family: var(--font); font-size: 0.92rem;
+    padding: 12px 14px; outline: none;
+    transition: border-color var(--trans), box-shadow var(--trans);
+}
+.auth-field input:focus { border-color: var(--ac2); box-shadow: 0 0 0 3px rgba(168,85,247,0.12); }
+.auth-field input::placeholder { color: var(--text-3); }
+.auth-field input.field-error { border-color: var(--red) !important; box-shadow: 0 0 0 3px rgba(230,57,70,0.1) !important; }
+
+.toggle-pw {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; cursor: pointer; color: var(--text-3); font-size: 0.85rem; padding: 4px;
+    transition: color var(--trans);
+}
+.toggle-pw:hover { color: var(--text); }
+
+.auth-hint { font-size: 0.7rem; color: var(--text-3); margin-top: 5px; }
+
+.auth-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--ac2), var(--ac));
+    color: #000; font-family: var(--font); font-size: 0.95rem; font-weight: 900;
+    border: none; border-radius: var(--radius); padding: 13px 24px;
+    cursor: pointer; transition: opacity var(--trans), transform var(--trans); margin-top: 6px;
+}
+.auth-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+.auth-btn:active { transform: translateY(0); }
+.auth-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.auth-terms { font-size: 0.72rem; color: var(--text-3); text-align: center; margin-top: 14px; line-height: 1.5; }
+.auth-divider { display: flex; align-items: center; gap: 12px; margin: 22px 0; }
+.auth-divider hr { flex: 1; border: none; border-top: 1px solid var(--border); }
+.auth-divider span { font-size: 0.72rem; color: var(--text-3); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+.auth-switch { text-align: center; font-size: 0.82rem; color: var(--text-2); }
+.auth-switch a { color: var(--ac); font-weight: 700; text-decoration: none; }
+.auth-switch a:hover { text-decoration: underline; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card">
+
+    <div class="auth-logo">
+      <div class="mbc-logo">
+        <div class="mbc-box m">M</div>
+        <div class="mbc-box b">B</div>
+        <div class="mbc-box c">C</div>
+      </div>
+    </div>
+
+    <h1 class="auth-title">Create Account</h1>
+    <p class="auth-sub">Sign up to start publishing on MBC.</p>
+
+    <div class="auth-perks">
+      <div class="auth-perk"><i class="fas fa-check"></i> Publish articles, audio &amp; video</div>
+      <div class="auth-perk"><i class="fas fa-check"></i> Access the admin dashboard</div>
+      <div class="auth-perk"><i class="fas fa-check"></i> Manage categories &amp; content</div>
+      <div class="auth-perk"><i class="fas fa-check"></i> Welcome email sent on signup</div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="flash-msg flash-{{ cat }}">
+          <i class="fas fa-{% if cat == 'success' %}check-circle{% else %}exclamation-circle{% endif %}"></i>
+          <span>{{ msg }}</span>
+        </div>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('signup') }}" id="signupForm" novalidate>
+
+      <div class="auth-field">
+        <label for="username">Username <span style="color:var(--red)">*</span></label>
+        <input type="text" id="username" name="username"
+               placeholder="your_username" required autocomplete="off"
+               value="{{ form_username if form_username is defined else '' }}">
+      </div>
+
+      <div class="auth-field">
+        <label for="email">Email Address <span style="color:var(--red)">*</span></label>
+        <input type="email" id="email" name="email"
+               placeholder="you@example.com" required autocomplete="email"
+               value="{{ form_email if form_email is defined else '' }}">
+        <div class="auth-hint">A welcome email will be sent to this address.</div>
+      </div>
+
+      <div class="auth-field">
+        <label for="password">Password <span style="color:var(--red)">*</span></label>
+        <div class="input-wrap">
+          <input type="password" id="password" name="password"
+                 placeholder="••••••••" required autocomplete="new-password"
+                 minlength="8" style="padding-right:42px">
+          <button type="button" class="toggle-pw" onclick="togglePw()" tabindex="-1">
+            <i class="fas fa-eye" id="eyeIcon"></i>
+          </button>
+        </div>
+        <div class="auth-hint">Minimum 8 characters.</div>
+      </div>
+
+      <button type="submit" class="auth-btn" id="submitBtn">
+        <i class="fas fa-user-plus" style="margin-right:6px;"></i>
+        Create Account
+      </button>
+
+      <p class="auth-terms">By creating an account you agree to MBC Terms of Service.</p>
+    </form>
+
+    <div class="auth-divider"><hr><span>Already a member?</span><hr></div>
+    <div class="auth-switch">
+      Already have an account? <a href="{{ url_for('public_login') }}">Sign In</a>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// Highlight the field with the error
+(function () {
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      {% if cat == 'error' %}
+        var m = {{ msg | tojson }};
+        if (m.toLowerCase().includes('username')) {
+          document.getElementById('username').classList.add('field-error');
+          document.getElementById('username').focus();
+        } else if (m.toLowerCase().includes('email')) {
+          document.getElementById('email').classList.add('field-error');
+          document.getElementById('email').focus();
+        }
+      {% endif %}
+    {% endfor %}
+  {% endwith %}
+})();
+
+// Client-side validation
+document.getElementById('signupForm').addEventListener('submit', function (e) {
+  var u  = document.getElementById('username');
+  var em = document.getElementById('email');
+  var pw = document.getElementById('password');
+  var ok = true;
+
+  [u, em, pw].forEach(function(f){ f.classList.remove('field-error'); });
+
+  if (!u.value.trim() || u.value.trim().length < 3) {
+    u.classList.add('field-error'); u.focus(); ok = false;
+  }
+  if (ok && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim()))) {
+    em.classList.add('field-error'); em.focus(); ok = false;
+  }
+  if (ok && pw.value.length < 8) {
+    pw.classList.add('field-error'); pw.focus(); ok = false;
+  }
+
+  if (!ok) { e.preventDefault(); return; }
+
+  var btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin" style="margin-right:6px;"></i>Creating...';
+});
+
+function togglePw() {
+  var inp  = document.getElementById('password');
+  var icon = document.getElementById('eyeIcon');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+  icon.className = inp.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+}
+</script>
+{% endblock %}

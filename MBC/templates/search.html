@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Search: {{ query }} — MBC{% endblock %}
+
+{% block head %}
+<style>
+.search-wrap { max-width: 900px; margin: 0 auto; padding: 36px 20px 80px; }
+
+.search-header { margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+.search-header h1 { font-size: 1.45rem; font-weight: 900; }
+.search-header h1 em { color: var(--ac); font-style: normal; }
+.search-header p { color: var(--text-2); font-size: .83rem; margin-top: 6px; }
+
+.search-form { display: flex; gap: 8px; margin-bottom: 32px; }
+.search-form input {
+    flex: 1; padding: 11px 16px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    color: var(--text); font-family: var(--font); font-size: .93rem; outline: none;
+    transition: border-color var(--trans);
+}
+.search-form input:focus { border-color: var(--ac); }
+.search-form button {
+    background: var(--ac); color: #000; border: none;
+    padding: 11px 22px; border-radius: var(--radius);
+    font-weight: 800; cursor: pointer; font-family: var(--font);
+    font-size: .88rem; transition: opacity var(--trans);
+    display: flex; align-items: center; gap: 7px;
+}
+.search-form button:hover { opacity: .88; }
+
+.result-item {
+    display: grid; grid-template-columns: 120px 1fr;
+    gap: 16px; padding: 18px 0;
+    border-bottom: 1px solid var(--border);
+    transition: background var(--trans); border-radius: 4px;
+}
+.result-item:hover { background: rgba(255,255,255,.02); }
+.result-item:hover .result-title { color: var(--ac); }
+.result-img {
+    width: 120px; height: 80px; object-fit: cover;
+    border-radius: 4px; background: #111827; display: block; flex-shrink: 0;
+}
+.result-cat {
+    font-size: .62rem; font-weight: 800; color: var(--ac);
+    text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px;
+}
+.result-title {
+    font-size: .98rem; font-weight: 700; color: var(--text);
+    line-height: 1.3; margin-bottom: 5px; transition: color var(--trans);
+}
+.result-excerpt {
+    font-size: .82rem; color: var(--text-2); line-height: 1.55;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+
+.no-results { text-align: center; padding: 60px 20px; color: var(--text-3); }
+.no-results i { font-size: 2.5rem; margin-bottom: 12px; display: block; }
+.no-results h3 { color: var(--text-2); margin-bottom: 8px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="search-wrap">
+
+    <div class="search-header">
+        <h1>Results for <em>"{{ query }}"</em></h1>
+        <p>{{ results|length }} article{{ 's' if results|length != 1 else '' }} found</p>
+    </div>
+
+    <form class="search-form" action="{{ url_for('search') }}" method="GET">
+        <input type="text" name="q" value="{{ query }}" placeholder="Search MBC…" required>
+        <button type="submit"><i class="fas fa-magnifying-glass"></i> Search</button>
+    </form>
+
+    {% if results %}
+    <div>
+        {% for post in results %}
+        <a href="{{ url_for('post', slug=post.slug) }}" class="result-item" style="text-decoration:none;">
+            <img src="{{ post.featured_image or 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=300' }}"
+                 alt="{{ post.title }}" class="result-img"
+                 onerror="this.src='https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=300'">
+            <div>
+                <div class="result-cat">{{ post.category.name if post.category else 'News' }}</div>
+                <div class="result-title">{{ post.title }}</div>
+                <div class="result-excerpt">{{ post.excerpt or (post.content[:160] | striptags) }}</div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="no-results">
+        <i class="fas fa-magnifying-glass"></i>
+        <h3>No results for "{{ query }}"</h3>
+        <p>Try different keywords or <a href="{{ url_for('home') }}" style="color:var(--ac);">browse all news</a>.</p>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

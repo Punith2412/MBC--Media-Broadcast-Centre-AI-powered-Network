@@ -1,0 +1,1020 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} – MBC{% endblock %}
+
+{% block head %}
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════════════════════════════
+   MBC POST PAGE  —  BBC-STYLE  —  FULL UPGRADE
+   ════════════════════════════════════════════════════════════ */
+
+/* ── Reading-progress bar (overrides base) ─────────────── */
+#read-progress {
+    position: fixed; top: 0; left: 0; z-index: 9999;
+    height: 3px; width: 0%;
+    background: linear-gradient(90deg, var(--ac), var(--ac2));
+    transition: width .1s linear;
+    pointer-events: none;
+}
+
+.post-page { max-width: 1180px; margin: 0 auto; padding: 0 20px 100px; }
+
+/* ── Breadcrumb ──────────────────────────────────────────── */
+.breadcrumb {
+    display: flex; align-items: center; gap: 8px;
+    font-size: .77rem; color: var(--text-2);
+    padding: 18px 0 22px; border-bottom: 1px solid var(--border);
+    margin-bottom: 36px; flex-wrap: wrap;
+}
+.breadcrumb a { color: var(--text-2); transition: color var(--trans); }
+.breadcrumb a:hover { color: var(--ac); }
+.breadcrumb .sep { opacity: .3; }
+.breadcrumb .current { color: var(--text); font-weight: 600; }
+
+/* ── Main 2-col layout ──────────────────────────────────── */
+.post-grid {
+    display: grid; grid-template-columns: 1fr 300px;
+    gap: 64px; align-items: start;
+}
+@media (max-width: 960px) { .post-grid { grid-template-columns: 1fr; gap: 48px; } }
+
+/* ── Article header ─────────────────────────────────────── */
+.art-kicker { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.art-category-badge {
+    font-size: .68rem; font-weight: 800; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--ac);
+    border: 1px solid rgba(0,229,255,.3); padding: 3px 10px; border-radius: 2px;
+    transition: background var(--trans), color var(--trans);
+}
+.art-category-badge:hover { background: var(--ac); color: #000; }
+.breaking-badge-inline {
+    font-size: .65rem; font-weight: 800; letter-spacing: 1.2px;
+    text-transform: uppercase; background: #b80000; color: #fff;
+    padding: 3px 9px; border-radius: 2px; animation: pulse-b 2s infinite;
+    display: flex; align-items: center; gap: 5px;
+}
+.breaking-badge-inline::before { content:''; width:6px;height:6px;border-radius:50%;background:#fff;animation:pulse-b 2s infinite; }
+@keyframes pulse-b { 0%,100%{opacity:1} 50%{opacity:.6} }
+
+.art-title {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 700; color: #fff;
+    line-height: 1.15; letter-spacing: -.3px; margin: 0 0 18px;
+}
+.art-excerpt {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 1.1rem; color: var(--text-2);
+    line-height: 1.65; margin-bottom: 20px;
+    padding-bottom: 20px; border-bottom: 1px solid var(--border);
+}
+.art-meta {
+    display: flex; align-items: center; flex-wrap: wrap;
+    gap: 6px 18px; font-size: .8rem; color: var(--text-2);
+    padding-bottom: 18px; margin-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+}
+.art-meta .dot { opacity: .25; }
+.art-meta strong { color: var(--text); font-weight: 700; }
+.art-reading-time {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: .75rem; color: var(--text-3); font-weight: 500;
+}
+
+/* ── Share bar (sticky on scroll) ───────────────────────── */
+.share-bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 12px 0; margin-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+}
+.share-label { font-size: .65rem; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; color: var(--text-3); margin-right: 4px; }
+.share-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 14px; border-radius: 4px; font-size: .75rem;
+    font-weight: 700; text-decoration: none; cursor: pointer;
+    transition: all .15s; border: none; font-family: var(--font);
+}
+.share-btn.twitter  { background: rgba(29,161,242,.12); color: #1da1f2; border: 1px solid rgba(29,161,242,.25); }
+.share-btn.facebook { background: rgba(24,119,242,.12); color: #1877f2; border: 1px solid rgba(24,119,242,.25); }
+.share-btn.whatsapp { background: rgba(37,211,102,.12); color: #25d366; border: 1px solid rgba(37,211,102,.25); }
+.share-btn.copy     { background: rgba(0,229,255,.08);  color: var(--ac); border: 1px solid rgba(0,229,255,.2); }
+.share-btn:hover    { filter: brightness(1.2); transform: translateY(-1px); }
+.share-btn.copied   { background: var(--ac); color: #000; border-color: var(--ac); }
+
+/* ── Cover image ─────────────────────────────────────────── */
+.art-cover-wrap { position: relative; margin-bottom: 34px; border-radius: 6px; overflow: hidden; }
+.art-cover { width: 100%; max-height: 520px; object-fit: cover; display: block; }
+.art-cover-caption {
+    background: rgba(0,0,0,.7); padding: 8px 14px;
+    font-size: .72rem; color: var(--text-3); font-style: italic;
+}
+
+/* ── Article body ────────────────────────────────────────── */
+.art-body {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 1.07rem; line-height: 1.82; color: #c0cfe4;
+}
+.art-body h2 {
+    font-family: var(--font); font-size: 1.35rem; font-weight: 800;
+    color: var(--text); margin: 2em 0 .7em; letter-spacing: -.02em;
+    padding-bottom: .4em; border-bottom: 1px solid var(--border);
+}
+.art-body h3 {
+    font-family: var(--font); font-size: 1.1rem; font-weight: 700;
+    color: var(--text); margin: 1.8em 0 .5em;
+}
+.art-body p { margin: 0 0 1.5em; }
+.art-body a { color: var(--ac); text-decoration: underline; text-underline-offset: 3px; }
+.art-body a:hover { opacity: .8; }
+.art-body blockquote {
+    border-left: 4px solid var(--ac2); margin: 2em 0;
+    padding: 16px 24px; background: rgba(168,85,247,.06);
+    border-radius: 0 6px 6px 0; font-style: italic; color: var(--text-2);
+    font-size: 1.1rem; line-height: 1.7;
+}
+.art-body ul, .art-body ol { padding-left: 1.5em; margin: 0 0 1.5em; }
+.art-body li { margin-bottom: .5em; }
+.art-body img { max-width: 100%; border-radius: 4px; margin: 1em 0; }
+.art-body code { background: rgba(0,229,255,.08); padding: 2px 6px; border-radius: 3px; font-family: var(--mono); font-size: .9em; color: var(--ac); }
+.art-body pre { background: rgba(0,0,0,.5); border: 1px solid var(--border); border-radius: 6px; padding: 16px; overflow-x: auto; margin: 1.5em 0; }
+.art-body pre code { background: none; padding: 0; }
+
+/* ── Continue reading CTA ────────────────────────────────── */
+.continue-reading {
+    margin: 36px 0; padding: 22px 24px;
+    background: linear-gradient(135deg, rgba(0,229,255,.06), rgba(168,85,247,.06));
+    border: 1px solid rgba(0,229,255,.18); border-radius: 8px;
+}
+.continue-reading p { margin: 0 0 6px; font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; color: var(--ac); }
+.continue-reading h4 { margin: 0 0 14px; font-size: .9rem; color: var(--text-2); line-height: 1.5; }
+.continue-reading a {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 20px; background: var(--ac); color: #000;
+    font-weight: 800; font-size: .85rem; border-radius: 4px; text-decoration: none;
+    transition: all .15s;
+}
+.continue-reading a:hover { background: #00c6e0; transform: translateY(-1px); }
+
+/* ── Tags ────────────────────────────────────────────────── */
+.art-tags {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 24px 0; border-top: 1px solid var(--border);
+    margin-top: 36px;
+}
+.art-tags-label { font-size: .65rem; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; color: var(--text-3); }
+.art-tag {
+    padding: 4px 12px; background: rgba(255,255,255,.05);
+    border: 1px solid var(--border); border-radius: 20px;
+    font-size: .72rem; font-weight: 600; color: var(--text-2); text-decoration: none;
+    transition: all .15s;
+}
+.art-tag:hover { background: var(--ac); color: #000; border-color: var(--ac); }
+
+/* ── Cover image placeholder ─────────────────────────────── */
+.art-cover-placeholder {
+    width: 100%; height: 320px;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #080c18 0%, #0b1426 50%, #070a12 100%);
+    position: relative; overflow: hidden;
+}
+.art-cover-placeholder::before {
+    content: ''; position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+        -45deg, transparent, transparent 30px,
+        rgba(0,229,255,.018) 30px, rgba(0,229,255,.018) 60px
+    );
+}
+.art-cover-placeholder::after {
+    content: ''; position: absolute;
+    width: 500px; height: 500px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,229,255,.06) 0%, transparent 70%);
+    top: -200px; right: -100px; pointer-events: none;
+}
+.art-cover-ph-inner {
+    position: relative; z-index: 1; text-align: center;
+    padding: 0 40px; max-width: 700px;
+}
+.art-cover-ph-icon {
+    font-size: 3rem; color: var(--ac);
+    opacity: .25; margin-bottom: 16px;
+    filter: drop-shadow(0 0 20px var(--ac));
+}
+.art-cover-ph-cat {
+    font-size: .6rem; font-weight: 900; letter-spacing: 3px;
+    text-transform: uppercase; color: var(--ac);
+    margin-bottom: 12px; opacity: .8;
+}
+.art-cover-ph-title {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: clamp(1rem, 2.5vw, 1.6rem);
+    font-weight: 700; color: rgba(255,255,255,.12);
+    line-height: 1.25;
+}
+
+/* ── Related card placeholder ────────────────────────────── */
+.related-card-ph {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #0a0c18, #0d1120);
+    color: var(--ac); font-size: 1.4rem; opacity: .3;
+}
+
+
+.related-section { margin-top: 48px; }
+.related-heading {
+    font-size: .65rem; font-weight: 900; letter-spacing: 2.5px;
+    text-transform: uppercase; color: var(--ac);
+    border-bottom: 2px solid var(--ac);
+    padding-bottom: 9px; margin-bottom: 18px;
+}
+.related-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 2px; background: var(--border); border-radius: 6px; overflow: hidden;
+}
+.related-card {
+    background: var(--bg-2); text-decoration: none;
+    display: flex; flex-direction: column; transition: background .15s;
+}
+.related-card:hover { background: #121620; }
+.related-card-img { position: relative; overflow: hidden; padding-top: 56.25%; background: #0a0a0a; }
+.related-card-img img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+.related-card:hover .related-card-img img { transform: scale(1.05); }
+.related-card-body { padding: 12px 14px 16px; flex: 1; }
+.related-card-cat { font-size: .58rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ac); margin-bottom: 5px; }
+.related-card-title {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: .9rem; font-weight: 700; color: var(--text);
+    line-height: 1.35; margin: 0 0 8px; transition: color .15s;
+}
+.related-card:hover .related-card-title { color: var(--ac); }
+.related-card-meta { font-size: .63rem; color: var(--text-3); }
+
+/* ── Audio player (unchanged from original) ─────────────── */
+.bbc-player {
+    background: linear-gradient(160deg, #0e1025 0%, #160e2e 60%, #080b14 100%);
+    border: 1px solid rgba(168,85,247,.3); border-radius: 12px; overflow: hidden;
+    margin-bottom: 36px;
+    box-shadow: 0 16px 60px rgba(0,0,0,.6), 0 0 0 1px rgba(168,85,247,.1);
+}
+.bbc-player-hero { display: flex; gap: 0; min-height: 160px; }
+.bbc-player-art { width:160px;min-width:160px;height:160px;object-fit:cover;display:block;background:#1a1a2e;flex-shrink:0; }
+.bbc-player-art-placeholder { width:160px;min-width:160px;height:160px;flex-shrink:0;background:linear-gradient(135deg,rgba(168,85,247,.25),rgba(0,229,255,.1));display:flex;align-items:center;justify-content:center;position:relative; }
+.bbc-player-art-placeholder::after { content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent,transparent 10px,rgba(168,85,247,.04) 10px,rgba(168,85,247,.04) 20px); }
+.bbc-player-art-placeholder i { color:var(--ac2);font-size:3rem;opacity:.6;position:relative;z-index:1; }
+.bbc-player-info { flex:1;padding:20px 24px;display:flex;flex-direction:column;justify-content:center;border-left:3px solid var(--ac2);background:rgba(168,85,247,.04); }
+.bbc-player-show { font-size:.65rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--ac2);margin-bottom:8px;display:flex;align-items:center;gap:8px; }
+.bbc-player-show::before { content:'';width:6px;height:6px;border-radius:50%;background:var(--ac2);animation:blink 1.8s ease-in-out infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+.bbc-player-title { font-size:1.25rem;font-weight:900;color:#fff;line-height:1.2;margin:0 0 6px; }
+.bbc-player-host { font-size:.8rem;color:var(--text-3);margin-bottom:12px; }
+.bbc-podcast-badge { display:inline-flex;align-items:center;gap:6px;background:rgba(168,85,247,.15);border:1px solid rgba(168,85,247,.3);color:#c084fc;font-size:.62rem;font-weight:800;padding:4px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:1px;width:fit-content; }
+.bbc-waveform-bar { height:3px;background:linear-gradient(90deg,var(--ac2),#7c3aed,var(--ac));background-size:200% 100%;animation:shimmer 3s linear infinite;opacity:.7; }
+@keyframes shimmer { from{background-position:200% 0} to{background-position:0 0} }
+.bbc-controls { padding:20px 24px 8px; }
+.bbc-progress-row { display:flex;align-items:center;gap:12px;margin-bottom:16px; }
+.bbc-time { font-family:var(--mono);font-size:.72rem;font-weight:600;color:var(--text-3);min-width:38px;flex-shrink:0; }
+.bbc-time.right { text-align:right; }
+.bbc-scrub { flex:1;height:5px;background:rgba(255,255,255,.08);border-radius:5px;cursor:pointer;position:relative;transition:height .15s; }
+.bbc-scrub:hover { height:7px; }
+.bbc-scrub-fill { position:absolute;left:0;top:0;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--ac2),#9333ea);width:0%;pointer-events:none;transition:width .1s linear; }
+.bbc-scrub-thumb { position:absolute;top:50%;transform:translateY(-50%);width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(168,85,247,.5);left:0%;margin-left:-7px;pointer-events:none;opacity:0;transition:opacity .15s; }
+.bbc-scrub:hover .bbc-scrub-thumb { opacity:1; }
+.bbc-btn-row { display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:4px; }
+.bbc-ctrl { background:none;border:none;cursor:pointer;color:var(--text-3);display:flex;align-items:center;justify-content:center;gap:4px;border-radius:6px;padding:8px 12px;transition:all var(--trans);font-family:var(--font);font-size:.7rem;font-weight:700; }
+.bbc-ctrl i { font-size:1rem; }
+.bbc-ctrl:hover { color:#fff;background:rgba(255,255,255,.07); }
+.bbc-play { width:56px;height:56px;border-radius:50%;background:var(--ac2);color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.3rem;transition:all var(--trans);box-shadow:0 4px 20px rgba(168,85,247,.5);flex-shrink:0; }
+.bbc-play:hover { background:#9333ea;transform:scale(1.1); }
+.bbc-bottom-row { display:flex;align-items:center;gap:10px;padding:10px 24px 16px;border-top:1px solid rgba(255,255,255,.04); }
+.bbc-vol-btn { background:none;border:none;cursor:pointer;color:var(--text-3);font-size:.95rem;padding:4px 6px;transition:color var(--trans); }
+.bbc-vol-btn:hover { color:#fff; }
+.bbc-vol-slider { width:80px;-webkit-appearance:none;height:3px;background:rgba(255,255,255,.1);border-radius:3px;outline:none;cursor:pointer; }
+.bbc-vol-slider::-webkit-slider-thumb { -webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--ac2);cursor:pointer; }
+.bbc-status { flex:1;font-size:.72rem;color:var(--text-3);text-align:right;font-weight:500; }
+.bbc-status.error { color:#f87171; }
+.bbc-actions { display:flex;gap:8px;padding:12px 24px 18px;border-top:1px solid rgba(168,85,247,.1);flex-wrap:wrap; }
+.bbc-act-btn { display:inline-flex;align-items:center;gap:6px;font-size:.72rem;font-weight:700;padding:7px 14px;border-radius:6px;border:1px solid rgba(168,85,247,.25);color:#c084fc;background:rgba(168,85,247,.07);cursor:pointer;font-family:var(--font);text-decoration:none;transition:all var(--trans); }
+.bbc-act-btn:hover { background:rgba(168,85,247,.22);border-color:var(--ac2);color:#fff; }
+.ep-no-audio { display:flex;align-items:center;gap:12px;padding:20px 24px;border-radius:var(--radius);background:rgba(255,255,255,.03);border:1px dashed var(--border);color:var(--text-3);font-size:.85rem;margin-bottom:32px; }
+.video-embed-container { margin-bottom:32px;border-radius:8px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.5);border:1px solid var(--border);background:#000; }
+.video-embed-container video { display:block;width:100%;height:auto;aspect-ratio:16/9; }
+.video-embed-container iframe { position:absolute;top:0;left:0;width:100%;height:100%;border:none; }
+
+/* ── Sidebar ─────────────────────────────────────────────── */
+.sidebar { position: sticky; top: 120px; }
+.sidebar-block {
+    background: var(--bg-2); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden; margin-bottom: 20px;
+}
+.sidebar-heading {
+    display: block; font-size: .6rem; font-weight: 900;
+    color: var(--text-3); text-transform: uppercase; letter-spacing: 2px;
+    padding: 12px 16px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 7px;
+}
+.sidebar-heading i { color: var(--ac); }
+.trend-card {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 14px; border-bottom: 1px solid var(--border); text-decoration: none;
+    transition: background .15s;
+}
+.trend-card:last-child { border-bottom: none; }
+.trend-card:hover { background: rgba(255,255,255,.03); }
+.trend-num { font-family: var(--mono); font-size: 1.2rem; font-weight: 700; color: rgba(255,255,255,.1); min-width: 22px; flex-shrink: 0; }
+.trend-thumb { width: 54px; height: 38px; object-fit: cover; border-radius: 2px; flex-shrink: 0; }
+.trend-thumb-ph { width: 54px; height: 38px; border-radius: 2px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #0a0c18, #0d1120); color: var(--ac); font-size: .7rem; opacity: .5; }
+.trend-title { font-size: .8rem; font-weight: 600; line-height: 1.3; color: var(--text); transition: color var(--trans); }
+.trend-card:hover .trend-title { color: var(--ac); }
+
+/* ── Live news widget in sidebar ─────────────────────────── */
+.live-widget-item {
+    padding: 10px 14px; border-bottom: 1px solid var(--border); display: block; text-decoration: none; transition: background .15s;
+}
+.live-widget-item:last-child { border-bottom: none; }
+.live-widget-item:hover { background: rgba(255,255,255,.03); }
+.live-widget-time { font-size: .62rem; color: var(--ac); font-weight: 700; margin-bottom: 3px; font-family: var(--mono); }
+.live-widget-title { font-size: .8rem; font-weight: 600; color: var(--text); line-height: 1.3; transition: color .15s; }
+.live-widget-item:hover .live-widget-title { color: var(--ac); }
+
+@media (max-width: 600px) {
+    .bbc-player-hero { flex-direction: column; }
+    .bbc-player-art, .bbc-player-art-placeholder { width: 100%; min-width: unset; height: 180px; }
+    .bbc-player-info { border-left: none; border-top: 3px solid var(--ac2); }
+    .share-bar { gap: 6px; }
+    .share-btn { padding: 5px 10px; font-size: .7rem; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="post-page">
+
+    {# ── Breadcrumb ── #}
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="{{ url_for('home') }}">Home</a>
+        <span class="sep">›</span>
+        <a href="{{ url_for('live_news') }}">News</a>
+        {% if post.category %}
+        <span class="sep">›</span>
+        <a href="{{ url_for('category', slug=post.category.slug) }}">{{ post.category.name }}</a>
+        {% endif %}
+        <span class="sep">›</span>
+        <span class="current">{{ post.title | truncate(55) }}</span>
+    </nav>
+
+    <div class="post-grid">
+        <article>
+
+            {# ── Article header ── #}
+            <header>
+                <div class="art-kicker">
+                    {% if post.category %}
+                    <a href="{{ url_for('category', slug=post.category.slug) }}" class="art-category-badge">
+                        {{ post.category.name }}
+                    </a>
+                    {% endif %}
+
+                </div>
+
+                <h1 class="art-title">{{ post.title }}</h1>
+
+                {% if post.excerpt %}
+                <p class="art-excerpt">{{ post.excerpt }}</p>
+                {% endif %}
+
+                <div class="art-meta">
+                    <span><i class="fas fa-calendar-days" style="margin-right:4px;opacity:.4;"></i>{{ post.created_at.strftime('%d %b %Y, %H:%M') }} UTC</span>
+                    <span class="dot">·</span>
+                    <span class="art-reading-time" id="reading-time">
+                        <i class="fas fa-clock" style="opacity:.4;"></i> <span id="rt-num">–</span> min read
+                    </span>
+                </div>
+
+                {# ── Share bar ── #}
+                <div class="share-bar">
+                    <span class="share-label">Share</span>
+                    <a class="share-btn twitter" href="https://twitter.com/intent/tweet?text={{ post.title | urlencode }}&url={{ request.url | urlencode }}" target="_blank" rel="noopener">
+                        <i class="fab fa-x-twitter"></i> X
+                    </a>
+                    <a class="share-btn facebook" href="https://www.facebook.com/sharer/sharer.php?u={{ request.url | urlencode }}" target="_blank" rel="noopener">
+                        <i class="fab fa-facebook-f"></i> Facebook
+                    </a>
+                    <a class="share-btn whatsapp" href="https://wa.me/?text={{ (post.title ~ ' ' ~ request.url) | urlencode }}" target="_blank" rel="noopener">
+                        <i class="fab fa-whatsapp"></i> WhatsApp
+                    </a>
+                    <button class="share-btn copy" id="copyLinkBtn" onclick="copyLink()">
+                        <i class="fas fa-link"></i> Copy Link
+                    </button>
+                </div>
+            </header>
+
+            {# ── Cover image (news only) ── #}
+            {% if not is_audio and not is_video %}
+            <div class="art-cover-wrap">
+                {% if post.featured_image %}
+                <img src="{{ post.featured_image }}" alt="{{ post.title }}" class="art-cover"
+                     onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                {% endif %}
+                {# Crisp category-aware placeholder — shown when no image or image fails #}
+                <div class="art-cover-placeholder" {% if post.featured_image %}style="display:none"{% endif %}>
+                    <div class="art-cover-ph-inner">
+                        <div class="art-cover-ph-icon">
+                            {% set cat_slug = post.category.slug if post.category else '' %}
+                            {% if 'tech' in cat_slug or 'ai' in cat_slug %}
+                                <i class="fas fa-microchip"></i>
+                            {% elif 'finance' in cat_slug or 'business' in cat_slug or 'invest' in cat_slug %}
+                                <i class="fas fa-chart-line"></i>
+                            {% elif 'health' in cat_slug or 'science' in cat_slug %}
+                                <i class="fas fa-dna"></i>
+                            {% elif 'sport' in cat_slug %}
+                                <i class="fas fa-trophy"></i>
+                            {% elif 'entertainment' in cat_slug or 'arts' in cat_slug %}
+                                <i class="fas fa-film"></i>
+                            {% elif 'politics' in cat_slug or 'news' in cat_slug %}
+                                <i class="fas fa-landmark"></i>
+                            {% elif 'travel' in cat_slug %}
+                                <i class="fas fa-globe"></i>
+                            {% else %}
+                                <i class="fas fa-newspaper"></i>
+                            {% endif %}
+                        </div>
+                        {% if post.category %}
+                        <div class="art-cover-ph-cat">{{ post.category.name }}</div>
+                        {% endif %}
+                        <div class="art-cover-ph-title">{{ post.title[:80] }}</div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {# ═══ MBC BBC-Style Audio Player — dynamic load via /api/audio/<id> ═══ #}
+            {% if is_audio %}
+            <div class="bbc-player" id="bbc-{{ post.id }}">
+                <div class="bbc-player-hero">
+                    {% if post.featured_image %}
+                    <img src="{{ post.featured_image }}" class="bbc-player-art" alt="{{ post.title }}"
+                         onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                    <div class="bbc-player-art-placeholder" style="display:none"><i class="fas fa-headphones"></i></div>
+                    {% else %}
+                    <div class="bbc-player-art-placeholder"><i class="fas fa-headphones"></i></div>
+                    {% endif %}
+                    <div class="bbc-player-info">
+                        <div class="bbc-player-show">MBC Podcasts &nbsp;·&nbsp; {{ post.category.name if post.category else 'Audio' }}</div>
+                        <div class="bbc-player-title">{{ post.title }}</div>
+                        <div class="bbc-player-host">{{ post.author_name or 'MBC Audio' }}</div>
+                        <div class="bbc-podcast-badge"><i class="fas fa-headphones" style="font-size:.6rem;"></i> Podcast</div>
+                    </div>
+                </div>
+                <div class="bbc-waveform-bar" id="bbc-wave-{{ post.id }}"></div>
+                <div class="bbc-controls">
+                    <div class="bbc-progress-row">
+                        <span class="bbc-time" id="bbc-el-{{ post.id }}">0:00</span>
+                        <div class="bbc-scrub" id="bbc-scrub-{{ post.id }}">
+                            <div class="bbc-scrub-fill" id="bbc-fill-{{ post.id }}"></div>
+                            <div class="bbc-scrub-thumb" id="bbc-thumb-{{ post.id }}"></div>
+                        </div>
+                        <span class="bbc-time right" id="bbc-tot-{{ post.id }}">–:––</span>
+                    </div>
+                    <div class="bbc-btn-row">
+                        <button class="bbc-ctrl" id="bbc-back-{{ post.id }}" title="Rewind 15s"><i class="fas fa-rotate-left"></i><span>15</span></button>
+                        <button class="bbc-play" id="bbc-play-{{ post.id }}"><i class="fas fa-play" id="bbc-icon-{{ post.id }}"></i></button>
+                        <button class="bbc-ctrl" id="bbc-fwd-{{ post.id }}" title="Forward 30s"><i class="fas fa-rotate-right"></i><span>30</span></button>
+                        <button class="bbc-ctrl" id="bbc-spd-{{ post.id }}"><i class="fas fa-gauge-high"></i><span id="bbc-spd-lbl-{{ post.id }}">1×</span></button>
+                    </div>
+                </div>
+                <div class="bbc-bottom-row">
+                    <button class="bbc-vol-btn" id="bbc-mute-{{ post.id }}"><i class="fas fa-volume-high"></i></button>
+                    <input type="range" class="bbc-vol-slider" id="bbc-vol-{{ post.id }}" min="0" max="1" step="0.05" value="1">
+                    <span class="bbc-status" id="bbc-stat-{{ post.id }}">Click ▶ to listen</span>
+                </div>
+                <div class="bbc-actions">
+                    <button class="bbc-act-btn" onclick="mbcShare()"><i class="fas fa-share-nodes"></i> Share</button>
+                    <a class="bbc-act-btn" id="bbc-dl-{{ post.id }}" href="#" download="{{ post.slug }}.mp3"><i class="fas fa-download"></i> Download</a>
+                    <button class="bbc-act-btn" id="bbc-copy-{{ post.id }}" onclick="mbcCopy(this)"><i class="fas fa-link"></i> Copy Link</button>
+                </div>
+            </div>
+            <audio id="bbc-audio-{{ post.id }}" preload="none"></audio>
+
+            <script>
+            (function () {
+                var ID      = {{ post.id }};
+                var API_URL = '/api/audio/' + ID;
+                var PROXY   = '{{ url_for("audio_stream", post_id=post.id) }}';
+
+                /* DOM refs */
+                var audio   = document.getElementById('bbc-audio-' + ID);
+                var playBtn = document.getElementById('bbc-play-'  + ID);
+                var icon    = document.getElementById('bbc-icon-'  + ID);
+                var fill    = document.getElementById('bbc-fill-'  + ID);
+                var thumb   = document.getElementById('bbc-thumb-' + ID);
+                var elapsed = document.getElementById('bbc-el-'    + ID);
+                var total   = document.getElementById('bbc-tot-'   + ID);
+                var scrub   = document.getElementById('bbc-scrub-' + ID);
+                var vol     = document.getElementById('bbc-vol-'   + ID);
+                var muteBtn = document.getElementById('bbc-mute-'  + ID);
+                var stat    = document.getElementById('bbc-stat-'  + ID);
+                var spdBtn  = document.getElementById('bbc-spd-'   + ID);
+                var spdLbl  = document.getElementById('bbc-spd-lbl-' + ID);
+                var wave    = document.getElementById('bbc-wave-'  + ID);
+                var dlBtn   = document.getElementById('bbc-dl-'    + ID);
+
+                var speeds  = [1, 1.25, 1.5, 1.75, 2];
+                var spdIdx  = 0;
+                var audioUrl = null;   /* set after API fetch */
+                var loaded   = false;
+
+                /* ── helpers ── */
+                function fmt(s) {
+                    if (!s || isNaN(s) || !isFinite(s)) return '0:00';
+                    return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+                }
+                function setPlay()  { icon.className = 'fas fa-play';  wave.style.animationPlayState = 'paused';  wave.style.opacity = '.35'; }
+                function setPause() { icon.className = 'fas fa-pause'; wave.style.animationPlayState = 'running'; wave.style.opacity = '.9';  }
+                function setStatus(msg, isErr) {
+                    stat.textContent = msg;
+                    stat.className   = 'bbc-status' + (isErr ? ' error' : '');
+                }
+
+                /* ── audio events ── */
+                audio.addEventListener('loadedmetadata', function () {
+                    total.textContent = isFinite(audio.duration) ? fmt(audio.duration) : '–:––';
+                });
+                audio.addEventListener('timeupdate', function () {
+                    if (!audio.duration || !isFinite(audio.duration)) return;
+                    var pct = (audio.currentTime / audio.duration) * 100;
+                    fill.style.width  = pct + '%';
+                    thumb.style.left  = pct + '%';
+                    elapsed.textContent = fmt(audio.currentTime);
+                });
+                audio.addEventListener('waiting',  function () { setStatus('Buffering…'); });
+                audio.addEventListener('playing',  function () { setStatus('Now playing'); setPause(); });
+                audio.addEventListener('pause',    function () { setStatus('Paused');      setPlay();  });
+                audio.addEventListener('ended',    function () { setStatus('Finished');    setPlay();  });
+                audio.addEventListener('error',    function () {
+                    /* if direct URL fails, fall back to proxy stream */
+                    if (audioUrl && audio.src !== PROXY) {
+                        setStatus('Retrying via proxy…');
+                        audio.src = PROXY;
+                        audio.load();
+                        audio.play().then(setPause).catch(function () {
+                            setStatus('Could not load audio — check your connection.', true);
+                            setPlay();
+                        });
+                    } else {
+                        setStatus('Could not load audio — try refreshing.', true);
+                        setPlay();
+                    }
+                });
+
+                /* ── fetch audio URL from API, then auto-play ── */
+                function loadAndPlay() {
+                    if (loaded && audioUrl) {
+                        /* already loaded — just toggle */
+                        if (audio.paused) {
+                            audio.play().then(setPause).catch(function () { setStatus('Playback blocked — tap again.', true); setPlay(); });
+                        } else {
+                            audio.pause();
+                        }
+                        return;
+                    }
+
+                    setStatus('Loading…');
+                    fetch(API_URL)
+                        .then(function (r) { return r.json(); })
+                        .then(function (d) {
+                            if (!d.audio_url) {
+                                setStatus('No audio file attached to this episode yet.', true);
+                                return;
+                            }
+                            audioUrl = d.audio_url;
+                            loaded   = true;
+
+                            /* update download link */
+                            dlBtn.href = audioUrl;
+
+                            /* use proxy so CORS / range requests work */
+                            audio.src = PROXY;
+                            audio.load();
+                            audio.play().then(setPause).catch(function (err) {
+                                /* fallback: try direct URL */
+                                audio.src = audioUrl;
+                                audio.load();
+                                audio.play().then(setPause).catch(function () {
+                                    setStatus('Playback blocked by browser — tap ▶ again.', true);
+                                    setPlay();
+                                });
+                            });
+                        })
+                        .catch(function () {
+                            setStatus('Could not reach audio API — try refreshing.', true);
+                            setPlay();
+                        });
+                }
+
+                /* ── controls ── */
+                playBtn.addEventListener('click', function () {
+                    if (loaded && !audio.paused) { audio.pause(); return; }
+                    loadAndPlay();
+                });
+
+                document.getElementById('bbc-back-' + ID).addEventListener('click', function () {
+                    if (audio.src) audio.currentTime = Math.max(0, audio.currentTime - 15);
+                });
+                document.getElementById('bbc-fwd-' + ID).addEventListener('click', function () {
+                    if (audio.src && audio.duration) audio.currentTime = Math.min(audio.duration, audio.currentTime + 30);
+                });
+                spdBtn.addEventListener('click', function () {
+                    spdIdx = (spdIdx + 1) % speeds.length;
+                    audio.playbackRate = speeds[spdIdx];
+                    spdLbl.textContent = speeds[spdIdx] + '×';
+                });
+                scrub.addEventListener('click', function (e) {
+                    if (!audio.duration || !isFinite(audio.duration)) return;
+                    var r = scrub.getBoundingClientRect();
+                    audio.currentTime = ((e.clientX - r.left) / r.width) * audio.duration;
+                });
+                vol.addEventListener('input', function () {
+                    audio.volume = parseFloat(this.value);
+                    audio.muted  = false;
+                    var i = muteBtn.querySelector('i');
+                    i.className = audio.volume > .5 ? 'fas fa-volume-high'
+                                : audio.volume > 0  ? 'fas fa-volume-low'
+                                :                     'fas fa-volume-xmark';
+                });
+                muteBtn.addEventListener('click', function () {
+                    audio.muted = !audio.muted;
+                    this.querySelector('i').className = audio.muted ? 'fas fa-volume-xmark' : 'fas fa-volume-high';
+                });
+
+                /* ── share / copy ── */
+                window.mbcShare = function () {
+                    if (navigator.share) {
+                        navigator.share({ title: document.title, url: location.href });
+                    } else {
+                        mbcCopy(document.getElementById('bbc-copy-' + ID));
+                    }
+                };
+                window.mbcCopy = function (btn) {
+                    navigator.clipboard.writeText(location.href).then(function () {
+                        var orig = btn.innerHTML;
+                        btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                        btn.classList.add('active');
+                        setTimeout(function () { btn.innerHTML = orig; btn.classList.remove('active'); }, 2000);
+                    });
+                };
+            })();
+            </script>
+            {% endif %}
+
+            {# ── Video player ── #}
+            {% if is_video %}
+              {% if video_url and not broken_video %}
+            <div class="video-embed-container" style="position:relative;border-radius:10px;overflow:hidden;margin-bottom:32px;box-shadow:0 10px 40px rgba(0,0,0,.6);border:1px solid var(--border);">
+
+                {# MBC branded top bar #}
+                <div style="
+                    position:absolute;top:0;left:0;right:0;z-index:10;
+                    background:linear-gradient(180deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.4) 70%,transparent 100%);
+                    padding:12px 16px;
+                    display:flex;align-items:center;justify-content:space-between;
+                    pointer-events:none;
+                ">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <div style="display:flex;gap:2px;">
+                            <div style="width:24px;height:24px;background:#6366f1;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:900;color:#fff;font-family:sans-serif;letter-spacing:0;">M</div>
+                            <div style="width:24px;height:24px;background:#00e5ff;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:900;color:#000;font-family:sans-serif;letter-spacing:0;">B</div>
+                            <div style="width:24px;height:24px;background:#a855f7;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:900;color:#fff;font-family:sans-serif;letter-spacing:0;">C</div>
+                        </div>
+                        <span style="color:#fff;font-size:.72rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;opacity:.95;font-family:sans-serif;">MBC Video</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                        <i class="fas fa-play-circle" style="color:#00e5ff;font-size:.8rem;"></i>
+                        <span style="color:#00e5ff;font-size:.65rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;font-family:sans-serif;">NOW PLAYING</span>
+                    </div>
+                </div>
+
+                {# MBC Custom Video Player — thumbnail + MBC play button, iframe loads on click #}
+                {% set _raw = video_url | string %}
+
+                {# ── Extract YouTube video ID from either an <iframe> block or a plain URL ── #}
+                {% set _yt = namespace(id='', src='') %}
+                {% if '<iframe' in _raw %}
+                  {% set _src_start = _raw.find('src="') %}
+                  {% if _src_start != -1 %}
+                    {% set _src_part = _raw[_src_start+5:] %}
+                    {% set _yt.src = _src_part[:_src_part.find('"')] %}
+                  {% endif %}
+                  {% for _pat in ['embed/', 'watch?v=', 'youtu.be/'] %}
+                    {% if _pat in _yt.src and not _yt.id %}
+                      {% set _yt.id = _yt.src.split(_pat)[1][:11] %}
+                    {% endif %}
+                  {% endfor %}
+                {% else %}
+                  {% for _pat in ['watch?v=', 'youtu.be/', 'embed/'] %}
+                    {% if _pat in _raw and not _yt.id %}
+                      {% set _yt.id = _raw.split(_pat)[1][:11] %}
+                    {% endif %}
+                  {% endfor %}
+                {% endif %}
+
+                {% if _yt.id %}
+                {# ── YouTube: custom thumbnail + MBC branded play button ── #}
+                <div id="mbc-player-wrap" style="position:relative;padding-top:56.25%;background:#000;overflow:hidden;cursor:pointer;border-radius:6px;" onclick="mbcPlay('{{ _yt.id }}', this)">
+                  {# Thumbnail #}
+                  <img src="https://i.ytimg.com/vi/{{ _yt.id }}/maxresdefault.jpg"
+                       onerror="this.src='https://i.ytimg.com/vi/{{ _yt.id }}/hqdefault.jpg'"
+                       style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;display:block;"
+                       alt="{{ post.title }}">
+                  {# Dark overlay for contrast #}
+                  <div style="position:absolute;inset:0;background:rgba(0,0,0,0.35);"></div>
+                  {# MBC Play Button #}
+                  <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:12px;">
+                    <div style="
+                      width:72px;height:72px;border-radius:50%;
+                      background:linear-gradient(135deg,#6366f1,#00e5ff);
+                      display:flex;align-items:center;justify-content:center;
+                      box-shadow:0 0 0 6px rgba(0,229,255,0.2), 0 8px 32px rgba(0,0,0,0.6);
+                      transition:transform .2s;
+                    " id="mbc-play-btn">
+                      <svg width="28" height="28" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
+                    </div>
+                    {# MBC Logo label #}
+                    <div style="display:flex;align-items:center;gap:3px;background:rgba(0,0,0,0.6);padding:5px 12px;border-radius:20px;border:1px solid rgba(0,229,255,0.25);">
+                      <div style="display:flex;gap:2px;">
+                        <div style="width:16px;height:16px;background:#6366f1;border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:.5rem;font-weight:900;color:#fff;font-family:sans-serif;">M</div>
+                        <div style="width:16px;height:16px;background:#00e5ff;border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:.5rem;font-weight:900;color:#000;font-family:sans-serif;">B</div>
+                        <div style="width:16px;height:16px;background:#a855f7;border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:.5rem;font-weight:900;color:#fff;font-family:sans-serif;">C</div>
+                      </div>
+                      <span style="color:#fff;font-size:.62rem;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;font-family:sans-serif;margin-left:4px;">Play Video</span>
+                    </div>
+                  </div>
+                </div>
+                <script>
+                function mbcPlay(ytId, wrapper) {
+                  var iframe = document.createElement('iframe');
+                  iframe.src = 'https://www.youtube-nocookie.com/embed/' + ytId + '?autoplay=1&modestbranding=1&rel=0&showinfo=0&iv_load_policy=3&color=white&controls=1';
+                  iframe.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:calc(100% + 42px);border:none;';
+                  iframe.setAttribute('allow','autoplay;encrypted-media;picture-in-picture');
+                  iframe.setAttribute('allowfullscreen','');
+                  wrapper.innerHTML = '';
+                  wrapper.style.cursor = 'default';
+                  wrapper.appendChild(iframe);
+                  // bottom cover bar
+                  var bar = document.createElement('div');
+                  bar.style.cssText = 'position:absolute;bottom:0;left:0;right:0;height:42px;background:#000;z-index:20;pointer-events:none;';
+                  wrapper.appendChild(bar);
+                }
+                </script>
+                {% else %}
+                {# ── Non-YouTube embed (Vimeo, Dailymotion, MP4 etc.) — render directly ── #}
+                <div style="position:relative;padding-top:56.25%;background:#000;overflow:hidden;">
+                  {{ _raw | safe }}
+                  <div style="position:absolute;bottom:0;left:0;right:0;height:42px;background:#000;z-index:20;pointer-events:none;"></div>
+                </div>
+                <style>
+                  .video-embed-container iframe { position:absolute!important;top:0!important;left:0!important;width:100%!important;height:calc(100% + 42px)!important;border:none!important; }
+                </style>
+                {% endif %}
+
+                {# MBC branded bottom bar #}
+                <div style="
+                    background:rgba(0,0,0,.85);
+                    padding:10px 16px;
+                    display:flex;align-items:center;gap:10px;
+                    border-top:1px solid rgba(0,229,255,.15);
+                ">
+                    <i class="fas fa-broadcast-tower" style="color:#00e5ff;font-size:.8rem;"></i>
+                    <span style="color:#8b93a7;font-size:.75rem;font-weight:600;font-family:sans-serif;">{{ post.title | truncate(60) }}</span>
+                    <span style="margin-left:auto;color:#5a6070;font-size:.68rem;font-family:sans-serif;">MBC Network © 2026</span>
+                </div>
+
+            </div>
+              {% else %}
+            {# ── No video / broken video placeholder ── #}
+            <div style="
+                margin-bottom:32px; border-radius:10px; overflow:hidden;
+                border:1px solid var(--border); background:#0a0c14;
+                aspect-ratio:16/9; display:flex; flex-direction:column;
+                align-items:center; justify-content:center; gap:14px;
+                box-shadow:0 10px 40px rgba(0,0,0,.5);
+            ">
+                <div style="width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.04);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;">
+                    <i class="fas fa-video-slash" style="font-size:1.5rem;color:var(--text-3);"></i>
+                </div>
+                <div style="text-align:center;">
+                    <div style="font-size:.9rem;font-weight:700;color:var(--text-2);margin-bottom:5px;">Video unavailable</div>
+                    <div style="font-size:.75rem;color:var(--text-3);">This video could not be loaded or is no longer available.</div>
+                </div>
+                {% if source_url %}
+                <a href="{{ source_url }}" target="_blank" rel="noopener noreferrer"
+                   style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.25);border-radius:6px;color:var(--ac);font-size:.78rem;font-weight:700;text-decoration:none;transition:all .15s;"
+                   onmouseover="this.style.background='rgba(0,229,255,.2)'"
+                   onmouseout="this.style.background='rgba(0,229,255,.1)'">
+                    <i class="fas fa-external-link-alt"></i> Watch on original source
+                </a>
+                {% endif %}
+            </div>
+              {% endif %}
+            {% endif %}
+
+            {# ── Article body ── #}
+            <div class="art-body" id="art-body">
+                {{ post.content | markdown }}
+            </div>
+
+            {# ── Continue reading CTA — only when fetcher left a source link ── #}
+            {% if source_url %}
+            <div class="continue-reading">
+                <p>Source</p>
+                <h4>This article was sourced from <strong>{{ source_name }}</strong>. Read the complete story on their site.</h4>
+                <a href="{{ source_url }}" target="_blank" rel="noopener noreferrer">
+                    <i class="fas fa-external-link-alt"></i> Read full article on {{ source_name }}
+                </a>
+            </div>
+            {% elif is_truncated %}
+            <div class="continue-reading">
+                <p>Continue Reading</p>
+                <h4>This is a summary. Search for the full story.</h4>
+                <a href="https://www.google.com/search?q={{ post.title | urlencode }}" target="_blank" rel="noopener">
+                    <i class="fas fa-external-link-alt"></i> Search for full story
+                </a>
+            </div>
+            {% endif %}
+
+            {# ── Tags ── #}
+            {% if post.category %}
+            <div class="art-tags">
+                <span class="art-tags-label">Topics</span>
+                <a href="{{ url_for('category', slug=post.category.slug) }}" class="art-tag">{{ post.category.name }}</a>
+                <a href="{{ url_for('live_news') }}" class="art-tag">News</a>
+                <a href="{{ url_for('live_news', cat=post.category.slug if post.category else '') }}" class="art-tag">Latest {{ post.category.name }}</a>
+
+            </div>
+            {% endif %}
+
+            {# ── Related articles ── #}
+            {% if related_posts %}
+            <div class="related-section">
+                <div class="related-heading">More Stories</div>
+                <div class="related-grid">
+                    {% for p in related_posts[:4] %}
+                    <a href="{{ url_for('post', slug=p.slug) }}" class="related-card">
+                        <div class="related-card-img">
+                            {% if p.featured_image %}
+                            <img src="{{ p.featured_image }}"
+                                 alt="{{ p.title }}"
+                                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
+                                 loading="lazy">
+                            {% endif %}
+                            <div class="related-card-ph" {% if p.featured_image %}style="display:none"{% endif %}>
+                                {% set rcat = p.category.slug if p.category else '' %}
+                                {% if 'tech' in rcat or 'ai' in rcat %}<i class="fas fa-microchip"></i>
+                                {% elif 'finance' in rcat or 'business' in rcat %}<i class="fas fa-chart-line"></i>
+                                {% elif 'health' in rcat or 'science' in rcat %}<i class="fas fa-dna"></i>
+                                {% elif 'sport' in rcat %}<i class="fas fa-trophy"></i>
+                                {% else %}<i class="fas fa-newspaper"></i>{% endif %}
+                            </div>
+                        </div>
+                        <div class="related-card-body">
+                            {% if p.category %}<div class="related-card-cat">{{ p.category.name }}</div>{% endif %}
+                            <div class="related-card-title">{{ p.title }}</div>
+                            <div class="related-card-meta">{{ p.created_at.strftime('%d %b %Y') }}</div>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+        </article>
+
+        {# ══ SIDEBAR ══ #}
+        <aside class="sidebar">
+
+            {# Trending on MBC #}
+            {% if popular_posts %}
+            <div class="sidebar-block">
+                <span class="sidebar-heading"><i class="fas fa-fire"></i> Trending on MBC</span>
+                {% for p in popular_posts %}
+                <a href="{{ url_for('post', slug=p.slug) }}" class="trend-card">
+                    <span class="trend-num">{{ loop.index }}</span>
+                    {% if p.featured_image %}
+                    <img src="{{ p.featured_image }}" class="trend-thumb" alt=""
+                         onerror="this.outerHTML='<span class=\'trend-thumb-ph\'><i class=\'fas fa-newspaper\'></i></span>'">
+                    {% endif %}
+                    <span class="trend-title">{{ p.title }}</span>
+                </a>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {# Live news widget #}
+            <div class="sidebar-block">
+                <span class="sidebar-heading">
+                    <span style="width:7px;height:7px;border-radius:50%;background:#b80000;animation:blink 1s infinite;display:inline-block;"></span>
+                    Latest News
+                </span>
+                <div id="sidebar-live-feed">
+                    {# Populated by JS #}
+                    <div style="padding:16px;font-size:.78rem;color:var(--text-3);">Loading…</div>
+                </div>
+                <a href="{{ url_for('live_news') }}"
+                   style="display:flex;align-items:center;justify-content:center;gap:6px;padding:12px 16px;font-size:.75rem;font-weight:700;color:var(--ac);text-decoration:none;border-top:1px solid var(--border);transition:background .15s;"
+                   onmouseover="this.style.background='rgba(0,229,255,.05)'"
+                   onmouseout="this.style.background=''">
+                   See all news <i class="fas fa-arrow-right" style="font-size:.65rem;"></i>
+                </a>
+            </div>
+
+            {# Newsletter #}
+            <div class="sidebar-block" style="border-color:rgba(0,229,255,.2);">
+                <span class="sidebar-heading" style="color:var(--ac);"><i class="fas fa-envelope"></i> Newsletter</span>
+                <div style="padding:14px 16px;">
+                    <p style="font-size:.78rem;color:var(--text-2);margin:0 0 12px;line-height:1.5;">Top stories in your inbox — free, no spam.</p>
+                    <form onsubmit="sidebarNewsletter(event,this)" style="display:flex;flex-direction:column;gap:8px;">
+                        <input type="email" placeholder="your@email.com" required
+                               style="background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:4px;padding:8px 12px;color:var(--text);font-size:.8rem;font-family:var(--font);outline:none;">
+                        <button type="submit" style="background:var(--ac);color:#000;border:none;border-radius:4px;padding:9px;font-weight:800;font-size:.8rem;cursor:pointer;font-family:var(--font);">
+                            Subscribe Free
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+        </aside>
+    </div>
+</div>
+
+<script>
+/* ── Reading progress bar ──────────────────────────────── */
+(function () {
+    const bar  = document.getElementById('read-progress');
+    const body = document.getElementById('art-body');
+    function update() {
+        if (!body) return;
+        const rect = body.getBoundingClientRect();
+        const total = body.offsetHeight;
+        const scrolled = Math.max(0, -rect.top);
+        const pct = Math.min(100, (scrolled / total) * 100);
+        bar.style.width = pct + '%';
+    }
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+})();
+
+/* ── Estimated reading time ────────────────────────────── */
+(function () {
+    const bodyEl = document.getElementById('art-body');
+    if (!bodyEl) return;
+    const words = bodyEl.innerText.trim().split(/\s+/).length;
+    const mins = Math.max(1, Math.round(words / 200));
+    document.getElementById('rt-num').textContent = mins;
+})();
+
+/* ── Copy link button ──────────────────────────────────── */
+window.copyLink = function () {
+    navigator.clipboard.writeText(location.href).then(() => {
+        const btn = document.getElementById('copyLinkBtn');
+        const orig = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.innerHTML = orig; btn.classList.remove('copied'); }, 2000);
+    });
+};
+
+/* ── Sidebar live news feed ────────────────────────────── */
+(function () {
+    const feed = document.getElementById('sidebar-live-feed');
+    if (!feed) return;
+    fetch('/api/news/live?since=0')
+        .then(r => r.json())
+        .then(d => {
+            if (!d.articles || !d.articles.length) {
+                feed.innerHTML = '<div style="padding:14px;font-size:.78rem;color:var(--text-3);">No stories yet</div>';
+                return;
+            }
+            feed.innerHTML = d.articles.slice(0, 6).map(a => `
+                <a href="${a.url}" class="live-widget-item">
+                    <div class="live-widget-time">${a.time_ago}</div>
+                    <div class="live-widget-title">${a.title}</div>
+                </a>`).join('');
+        })
+        .catch(() => { feed.innerHTML = ''; });
+})();
+
+/* ── Sidebar newsletter ────────────────────────────────── */
+window.sidebarNewsletter = function (e, form) {
+    e.preventDefault();
+    const btn = form.querySelector('button');
+    const inp = form.querySelector('input');
+    btn.textContent = 'Subscribing…'; btn.disabled = true;
+    fetch('/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'email=' + encodeURIComponent(inp.value)
+    }).then(() => { btn.textContent = '✓ Subscribed!'; inp.value = ''; })
+      .catch(() => { btn.textContent = 'Subscribe Free'; btn.disabled = false; });
+};
+</script>
+{% endblock %}

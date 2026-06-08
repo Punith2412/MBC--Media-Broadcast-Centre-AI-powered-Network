@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}404 – Page Not Found — MBC{% endblock %}
+
+{% block head %}
+<style>
+.page-404 {
+    min-height: 70vh; display: flex; align-items: center;
+    justify-content: center; padding: 60px 20px; text-align: center;
+}
+.inner-404 { max-width: 560px; width: 100%; }
+
+.num-404 {
+    font-family: var(--font);
+    font-size: clamp(5rem, 18vw, 9rem);
+    font-weight: 900; line-height: 1; letter-spacing: -0.03em;
+    background: var(--grad);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 10px;
+}
+.title-404 {
+    font-size: clamp(1.4rem, 5vw, 2rem); font-weight: 700;
+    color: var(--text); margin-bottom: 14px; letter-spacing: -0.02em;
+}
+.msg-404 {
+    font-size: 1rem; color: var(--text-2);
+    line-height: 1.65; margin-bottom: 28px;
+}
+.btn-home {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(0,229,255,.1); color: var(--ac);
+    border: 1px solid rgba(0,229,255,.2); padding: 12px 24px;
+    border-radius: var(--radius); font-weight: 700; font-size: .92rem;
+    transition: all var(--trans);
+}
+.btn-home:hover { background: var(--ac); color: #000; transform: translateY(-2px); }
+
+.pop-section {
+    margin-top: 52px; text-align: left;
+    background: rgba(10,13,24,.7); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 22px;
+    backdrop-filter: blur(8px);
+}
+.pop-header {
+    font-size: 1.05rem; font-weight: 700; color: var(--text);
+    margin-bottom: 18px; padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+}
+.pop-grid { display: flex; flex-direction: column; gap: 10px; }
+.pop-card {
+    display: flex; align-items: center; gap: 14px;
+    padding: 10px; border-radius: var(--radius);
+    background: rgba(255,255,255,.02); border: 1px solid transparent;
+    transition: all var(--trans);
+}
+.pop-card:hover { background: rgba(255,255,255,.04); border-color: var(--border-h); transform: translateX(4px); }
+.pop-rank {
+    width: 28px; height: 28px;
+    background: rgba(0,229,255,.09); border: 1px solid rgba(0,229,255,.2);
+    border-radius: 6px; display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: .65rem; font-weight: 700; color: var(--ac);
+    flex-shrink: 0;
+}
+.pop-title { font-size: .84rem; font-weight: 600; color: var(--text); letter-spacing: -0.01em; }
+.pop-views { font-family: var(--mono); color: var(--text-3); font-size: .67rem; margin-top: 2px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-404">
+    <div class="inner-404">
+        <div class="num-404">404</div>
+        <h1 class="title-404">Oops! Page Not Found</h1>
+        <p class="msg-404">The page you're looking for doesn't exist or has been moved.<br>Go back home or check out some popular posts below.</p>
+        <a href="{{ url_for('home') }}" class="btn-home">← Back to Home</a>
+
+        {% if popular_posts %}
+        <div class="pop-section">
+            <h2 class="pop-header">Popular Posts</h2>
+            <div class="pop-grid">
+                {% for post in popular_posts %}
+                <a href="{{ url_for('post', slug=post.slug) }}" class="pop-card" style="text-decoration:none;">
+                    <div class="pop-rank">#{{ loop.index }}</div>
+                    <div>
+                        <div class="pop-title">{{ post.title }}</div>
+                        <div class="pop-views">{{ post.views or 0 }} views</div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

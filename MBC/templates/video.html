@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+{% block title %}Video Hub – MBC{% endblock %}
+
+{% block head %}
+<style>
+/* ── Page wrapper ───────────────────────────────────────────── */
+.page-wrap { max-width: 1300px; margin: 0 auto; padding: 0 20px 120px; }
+
+/* ── Hero ──────────────────────────────────────────────────── */
+.video-hero {
+    position: relative; overflow: hidden;
+    background: linear-gradient(135deg, #0d1a26 0%, #07090f 100%);
+    border-radius: var(--radius); margin: 28px 0 48px; padding: 52px 56px;
+    border-left: 4px solid var(--ac);
+    display: flex; align-items: center; justify-content: space-between;
+}
+.video-hero h1 { font-size: 2.8rem; font-weight: 900; color: #fff; margin: 0 0 12px; line-height: 1; }
+.video-hero h1 span { color: var(--ac); }
+.video-hero p { color: var(--text-2); font-size: 1.05rem; margin: 0; max-width: 480px; line-height: 1.65; }
+.video-hero-badge {
+    flex-shrink: 0; background: rgba(0,229,255,.08); border: 1px solid rgba(0,229,255,.2);
+    border-radius: 12px; padding: 20px 28px; text-align: center;
+}
+.video-hero-badge .badge-num { font-size: 2.4rem; font-weight: 900; color: var(--ac); line-height: 1; }
+.video-hero-badge .badge-lbl { font-size: .7rem; color: var(--text-3); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+
+/* ── MBC Watermark (shown on ALL thumbnail images) ──────────── */
+.mbc-thumb {
+    position: relative; overflow: hidden; display: block;
+}
+/* The MBC logo stamp */
+.mbc-thumb::after {
+    content: 'MBC';
+    position: absolute;
+    bottom: 10px; right: 10px;
+    background: rgba(0,0,0,.72);
+    color: var(--ac, #00e5ff);
+    font-size: .6rem;
+    font-weight: 900;
+    letter-spacing: 2px;
+    padding: 3px 7px;
+    border-radius: 3px;
+    border: 1px solid rgba(0,229,255,.4);
+    pointer-events: none;
+    z-index: 4;
+    backdrop-filter: blur(4px);
+    text-transform: uppercase;
+}
+
+/* ── Category chips ────────────────────────────────────────── */
+.cat-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 48px; }
+.cat-chip {
+    display: flex; align-items: center; gap: 9px; padding: 9px 20px;
+    border-radius: 40px; border: 1px solid var(--border);
+    background: var(--bg-2); color: var(--text); font-size: .82rem; font-weight: 700;
+    text-decoration: none; transition: all var(--trans); white-space: nowrap;
+}
+.cat-chip i { font-size: .85rem; color: var(--ac); }
+.cat-chip:hover { background: rgba(0,229,255,.12); border-color: var(--ac); color: #fff; transform: translateY(-2px); }
+.cat-chip.active { background: var(--ac); color: #000; border-color: var(--ac); }
+.cat-chip.active i { color: #000; }
+
+/* ── Section headers ───────────────────────────────────────── */
+.sec-header { display: flex; align-items: center; justify-content: space-between; margin: 0 0 24px; }
+.sec-header-left { display: flex; align-items: center; gap: 14px; }
+.sec-header-left::before { content: ''; width: 4px; height: 22px; border-radius: 4px; background: var(--ac); }
+.sec-header h2 { font-size: 1.05rem; font-weight: 800; color: #fff; margin: 0; text-transform: uppercase; letter-spacing: 1.5px; }
+.sec-divider { height: 1px; background: var(--border); margin-bottom: 32px; }
+
+/* ── Featured video ────────────────────────────────────────── */
+.featured-vid {
+    display: grid; grid-template-columns: 1.5fr 1fr;
+    border-radius: var(--radius); overflow: hidden;
+    border: 1px solid var(--border); margin-bottom: 48px;
+    background: var(--bg-2);
+}
+.featured-vid-img { position: relative; overflow: hidden; display: block; }
+.featured-vid-img img {
+    width: 100%; height: 100%; min-height: 400px;
+    object-fit: cover; display: block; transition: transform .4s;
+}
+.featured-vid-img:hover img { transform: scale(1.04); }
+/* MBC watermark on featured image */
+.featured-vid-img::after {
+    content: 'MBC';
+    position: absolute; bottom: 16px; right: 16px;
+    background: rgba(0,0,0,.75);
+    color: #00e5ff; font-size: .75rem; font-weight: 900;
+    letter-spacing: 3px; padding: 5px 10px; border-radius: 4px;
+    border: 1px solid rgba(0,229,255,.5);
+    pointer-events: none; z-index: 4; backdrop-filter: blur(4px);
+}
+.play-overlay {
+    position: absolute; inset: 0; background: rgba(0,0,0,.35);
+    display: flex; align-items: center; justify-content: center;
+}
+.play-overlay i { font-size: 4rem; color: #fff; filter: drop-shadow(0 4px 12px rgba(0,0,0,.5)); transition: transform var(--trans); }
+.featured-vid-img:hover .play-overlay i { transform: scale(1.1); color: var(--ac); }
+
+.featured-vid-body { padding: 40px; display: flex; flex-direction: column; justify-content: center; }
+.featured-vid-body .tag { color: var(--ac); font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px; }
+.featured-vid-body h2 { font-family: var(--serif); font-size: 2rem; font-weight: 900; color: #fff; line-height: 1.2; margin: 0 0 16px; }
+.featured-vid-body p { color: var(--text-2); font-size: .95rem; line-height: 1.65; margin: 0 0 24px; }
+.watch-btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--ac); color: #000; font-size: .85rem; font-weight: 800;
+    padding: 12px 24px; border-radius: 4px; text-decoration: none;
+    width: fit-content; transition: background var(--trans);
+}
+.watch-btn:hover { background: #fff; }
+
+/* ── Video grid ────────────────────────────────────────────── */
+.vid-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 48px; }
+.vid-card {
+    background: var(--bg-2); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+    transition: all var(--trans); text-decoration: none; display: block;
+}
+.vid-card:hover { border-color: var(--ac); transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,229,255,.1); }
+.vid-card-art { position: relative; overflow: hidden; }
+.vid-card-art img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; transition: transform .3s; }
+.vid-card:hover .vid-card-art img { transform: scale(1.06); }
+
+/* MBC watermark on grid card thumbnails */
+.vid-card-art::after {
+    content: 'MBC';
+    position: absolute; bottom: 8px; right: 8px;
+    background: rgba(0,0,0,.72); color: #00e5ff;
+    font-size: .55rem; font-weight: 900; letter-spacing: 2px;
+    padding: 3px 6px; border-radius: 3px;
+    border: 1px solid rgba(0,229,255,.35);
+    pointer-events: none; z-index: 4; backdrop-filter: blur(4px);
+}
+
+.vid-play-small {
+    position: absolute; bottom: 8px; left: 8px;
+    background: rgba(0,0,0,.7); color: #fff; padding: 5px 10px;
+    border-radius: 4px; font-size: .68rem; font-weight: 700;
+    display: flex; align-items: center; gap: 6px; backdrop-filter: blur(4px);
+}
+.vid-card-body { padding: 18px; }
+.vid-card-body .vid-cat { color: var(--ac); font-size: .65rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+.vid-card-body h3 { color: var(--text); font-size: 1rem; font-weight: 800; line-height: 1.3; margin: 0 0 8px; transition: color var(--trans); }
+.vid-card:hover h3 { color: var(--ac); }
+.vid-card-body .vid-meta { font-size: .75rem; color: var(--text-3); display: flex; gap: 12px; }
+
+/* ── Category browse grid ──────────────────────────────────── */
+.browse-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 48px; }
+.browse-tile {
+    background: var(--bg-2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 28px 24px;
+    text-decoration: none; display: flex; align-items: center; gap: 16px;
+    transition: all var(--trans);
+}
+.browse-tile:hover { border-color: var(--ac); transform: translateY(-3px); background: rgba(0,229,255,.06); }
+.browse-tile-icon { width: 44px; height: 44px; border-radius: 50%; background: rgba(0,229,255,.12); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.browse-tile-icon i { color: var(--ac); font-size: 1.1rem; }
+.browse-tile-text strong { display: block; color: #fff; font-size: .9rem; font-weight: 800; }
+.browse-tile-text span { color: var(--text-3); font-size: .72rem; }
+
+/* ── Empty state ───────────────────────────────────────────── */
+.empty-state { text-align: center; padding: 80px 20px; color: var(--text-3); border: 1px dashed var(--border); border-radius: var(--radius); }
+.empty-state i { font-size: 3rem; margin-bottom: 16px; display: block; }
+
+/* ── Responsive ─────────────────────────────────────────────── */
+@media (max-width: 1024px) { .browse-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 960px) { .featured-vid { grid-template-columns: 1fr; } .vid-grid { grid-template-columns: repeat(2, 1fr); } .video-hero { padding: 36px 28px; } .video-hero h1 { font-size: 2rem; } .video-hero-badge { display: none; } }
+@media (max-width: 600px) { .vid-grid { grid-template-columns: 1fr; } .browse-grid { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+
+<div class="video-hero">
+    <div>
+        <h1>MBC <span>Video</span></h1>
+        <p>Exclusive interviews, deep dives, and documentaries from the world's most compelling voices — on business, tech, and human potential.</p>
+    </div>
+    <div class="video-hero-badge">
+        <div class="badge-num">{{ recent_posts|length }}</div>
+        <div class="badge-lbl">Episodes</div>
+    </div>
+</div>
+
+{% if categories %}
+<div class="cat-chips">
+    <a href="{{ url_for('video_categories') }}" class="cat-chip {% if not active_cat %}active{% endif %}">
+        <i class="fas fa-play"></i> All Video
+    </a>
+    {% for cat in categories %}
+    <a href="{{ url_for('video_category', slug=cat.slug) }}" class="cat-chip {% if active_cat == cat.slug %}active{% endif %}">
+        <i class="fas fa-video"></i> {{ cat.name }}
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if featured_post %}
+<div class="sec-header">
+    <div class="sec-header-left"><h2>Featured Premiere</h2></div>
+    <a href="{{ url_for('video_categories') }}" style="color:var(--text-3);font-size:.8rem;text-decoration:none;">View all →</a>
+</div>
+<div class="sec-divider"></div>
+<div class="featured-vid">
+    <a href="{{ url_for('post', slug=featured_post.slug) }}" class="featured-vid-img">
+        <img src="{{ featured_post.featured_image or 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=900&q=80' }}" alt="{{ featured_post.title }}" loading="lazy">
+        <div class="play-overlay"><i class="fas fa-play-circle"></i></div>
+    </a>
+    <div class="featured-vid-body">
+        <div class="tag">{% if featured_post.category %}{{ featured_post.category.name }}{% else %}MBC Exclusive{% endif %}</div>
+        <h2>{{ featured_post.title }}</h2>
+        <p>{{ featured_post.excerpt or 'Watch this exclusive deep dive from the MBC Partner Network.' }}</p>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+            <span style="font-size:.75rem;color:var(--text-3);"><i class="fas fa-eye" style="margin-right:4px;"></i>{{ "{:,}".format(featured_post.views | default(0, true)) }} views</span>
+            <span style="font-size:.75rem;color:var(--text-3);">•</span>
+            <span style="font-size:.75rem;color:var(--text-3);">{{ featured_post.created_at.strftime('%b %d, %Y') }}</span>
+        </div>
+        <a href="{{ url_for('post', slug=featured_post.slug) }}" class="watch-btn">
+            <i class="fas fa-play"></i> Watch Now
+        </a>
+    </div>
+</div>
+{% endif %}
+
+{% if recent_posts|length > 1 %}
+<div class="sec-header">
+    <div class="sec-header-left"><h2>Latest Releases</h2></div>
+    <span style="color:var(--text-3);font-size:.8rem;">{{ recent_posts|length - 1 }} episodes</span>
+</div>
+<div class="sec-divider"></div>
+<div class="vid-grid">
+    {% for post in recent_posts[1:] %}
+    <a href="{{ url_for('post', slug=post.slug) }}" class="vid-card">
+        <div class="vid-card-art">
+            <img src="{{ post.featured_image or 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=600&q=80' }}" alt="{{ post.title }}" loading="lazy">
+            <div class="vid-play-small"><i class="fas fa-play"></i> Play</div>
+        </div>
+        <div class="vid-card-body">
+            <div class="vid-cat">{{ post.category.name if post.category else 'MBC Video' }}</div>
+            <h3>{{ post.title }}</h3>
+            <div class="vid-meta">
+                <span><i class="fas fa-eye" style="margin-right:3px;opacity:.6;"></i>{{ "{:,}".format(post.views | default(0, true)) }}</span>
+                <span>•</span>
+                <span>{{ post.created_at.strftime('%b %d') }}</span>
+            </div>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if not active_cat and categories %}
+<div class="sec-header">
+    <div class="sec-header-left"><h2>Browse by Category</h2></div>
+</div>
+<div class="sec-divider"></div>
+<div class="browse-grid">
+    {% for cat in categories %}
+    <a href="{{ url_for('video_category', slug=cat.slug) }}" class="browse-tile">
+        <div class="browse-tile-icon">
+            {% if 'finance' in cat.slug or 'invest' in cat.slug %}<i class="fas fa-chart-line"></i>
+            {% elif 'entrepreneur' in cat.slug %}<i class="fas fa-rocket"></i>
+            {% elif 'personal' in cat.slug or 'develop' in cat.slug %}<i class="fas fa-brain"></i>
+            {% elif 'tech' in cat.slug or 'ai' in cat.slug %}<i class="fas fa-microchip"></i>
+            {% elif 'motivat' in cat.slug %}<i class="fas fa-fire"></i>
+            {% elif 'business' in cat.slug or 'startup' in cat.slug %}<i class="fas fa-briefcase"></i>
+            {% else %}<i class="fas fa-play-circle"></i>{% endif %}
+        </div>
+        <div class="browse-tile-text">
+            <strong>{{ cat.name }}</strong>
+            <span>Watch episodes →</span>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if not featured_post %}
+<div class="empty-state">
+    <i class="fas fa-video-slash"></i>
+    <h3>No videos yet</h3>
+    <p>Run <code>python seed_data.py</code> to populate the video hub, or add videos from the admin panel.</p>
+</div>
+{% endif %}
+
+</div>
+{% endblock %}
