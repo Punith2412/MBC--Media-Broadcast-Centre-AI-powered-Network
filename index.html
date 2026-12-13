@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MBC — Media Broadcast Centre</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --accent: #818cf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; padding: 2rem 1rem; }
+    .container { max-width: 900px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 2.5rem; }
+    h1 { font-size: 2.2rem; color: var(--accent); margin-bottom: 0.5rem; }
+    p.subtitle { color: var(--muted); font-size: 1.1rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+    .card { background: var(--card); padding: 1.5rem; border-radius: 12px; border: 1px solid #334155; }
+    .card h2 { font-size: 1.2rem; color: var(--accent); margin-bottom: 0.75rem; }
+    ul { padding-left: 1.2rem; color: var(--muted); }
+    li { margin-bottom: 0.4rem; }
+    .tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+    .tag { background: #4f46e533; color: #a5b4fc; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.85rem; border: 1px solid #4f46e566; }
+    .cta { text-align: center; margin-top: 2rem; }
+    .btn { display: inline-block; background: var(--accent); color: #0f172a; font-weight: 600; padding: 0.75rem 1.5rem; border-radius: 8px; text-decoration: none; }
+    .btn:hover { opacity: 0.9; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>MBC — Media Broadcast Centre</h1>
+      <p class="subtitle">AI-Powered Full-Stack Content Management System</p>
+    </header>
+    <div class="grid">
+      <div class="card">
+        <h2>Project Purpose</h2>
+        <p style="color: var(--muted);">Unifies multi-format media publishing—articles, videos, and podcasts—into a custom dark-themed CMS enhanced with an embedded AI assistant for content curation and generation.</p>
+      </div>
+      <div class="card">
+        <h2>Key Features &amp; Metrics</h2>
+        <ul>
+          <li>Multi-format media management (articles, videos, podcasts)</li>
+          <li>Embedded Groq LLaMA-3 AI content assistant</li>
+          <li>Secure admin authentication &amp; role controls</li>
+          <li>SQLAlchemy ORM with SQLite persistence</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Tech Stack</h2>
+        <div class="tags">
+          <span class="tag">Python</span>
+          <span class="tag">Flask</span>
+          <span class="tag">SQLAlchemy</span>
+          <span class="tag">SQLite</span>
+          <span class="tag">Groq LLaMA-3</span>
+        </div>
+      </div>
+    </div>
+    <div class="cta">
+      <a class="btn" href="https://github.com/Punith2412/MBC--Media-Broadcast-Centre-AI-powered-Network" target="_blank" rel="noopener">View Source on GitHub</a>
+    </div>
+  </div>
+</body>
+</html>
