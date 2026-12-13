@@ -1,0 +1,37 @@
+<svg width="1200" height="520" viewBox="0 0 1200 520" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="520" rx="16" fill="#0B0F19"/>
+  <rect x="24" y="20" width="1152" height="52" rx="10" fill="#111827" stroke="#1F2937"/>
+  <rect x="44" y="33" width="54" height="26" rx="6" fill="#DC2626"/>
+  <text x="71" y="51" text-anchor="middle" fill="#FFFFFF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="800">MBC</text>
+  <text x="124" y="51" fill="#E5E7EB" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13">Home   World   Tech &amp; AI   Business   Science   Sports</text>
+  <rect x="960" y="32" width="90" height="28" rx="14" fill="#DC2626"/>
+  <text x="1005" y="50" text-anchor="middle" fill="#FFFFFF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">TRY AI</text>
+  <rect x="1064" y="32" width="92" height="28" rx="14" fill="#1F2937"/>
+  <text x="1110" y="50" text-anchor="middle" fill="#E5E7EB" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12">Sign In</text>
+  <rect x="24" y="92" width="740" height="404" rx="14" fill="#111827" stroke="#1F2937"/>
+  <rect x="48" y="116" width="692" height="210" rx="10" fill="#1E293B"/>
+  <rect x="68" y="136" width="110" height="26" rx="13" fill="#DC2626"/>
+  <text x="123" y="153" text-anchor="middle" fill="#FFFFFF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">BREAKING NEWS</text>
+  <text x="68" y="210" fill="#F8FAFC" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="24" font-weight="800">Global AI &amp; Broadcast Media Network</text>
+  <text x="68" y="242" fill="#94A3B8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15">Real-time articles, category feeds, and full-text newsroom search</text>
+  <rect x="48" y="346" width="216" height="126" rx="10" fill="#1E293B"/>
+  <text x="64" y="378" fill="#F87171" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">TECH &amp; AI</text>
+  <text x="64" y="408" fill="#E2E8F0" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600">31 Curated Stories</text>
+  <rect x="286" y="346" width="216" height="126" rx="10" fill="#1E293B"/>
+  <text x="302" y="378" fill="#60A5FA" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">FULL-TEXT SEARCH</text>
+  <text x="302" y="408" fill="#E2E8F0" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600">Instant Topic Filtering</text>
+  <rect x="524" y="346" width="216" height="126" rx="10" fill="#1E293B"/>
+  <text x="540" y="378" fill="#34D399" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">MEMBER PORTAL</text>
+  <text x="540" y="408" fill="#E2E8F0" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600">Sign In &amp; Join Free</text>
+  <rect x="784" y="92" width="392" height="404" rx="14" fill="#111827" stroke="#312E81"/>
+  <text x="812" y="130" fill="#F8FAFC" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">MBC AI Assistant</text>
+  <text x="812" y="156" fill="#94A3B8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13">/ai-assistant powered by Groq LLM</text>
+  <rect x="812" y="180" width="336" height="58" rx="10" fill="#1E293B"/>
+  <text x="830" y="214" fill="#E2E8F0" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13">Explain SMPTE ST 2110</text>
+  <rect x="812" y="252" width="336" height="58" rx="10" fill="#1E293B"/>
+  <text x="830" y="286" fill="#E2E8F0" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13">Summarize Latest Tech News</text>
+  <rect x="812" y="324" width="336" height="58" rx="10" fill="#1E293B"/>
+  <text x="830" y="358" fill="#E2E8F0" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13">Draft Broadcast Script</text>
+  <rect x="812" y="420" width="336" height="46" rx="10" fill="#1F2937" stroke="#374151"/>
+  <text x="830" y="448" fill="#9CA3AF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13">Ask MBC AI anything...</text>
+</svg>
