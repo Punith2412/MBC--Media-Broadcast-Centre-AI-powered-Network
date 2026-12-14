@@ -38,7 +38,7 @@ except ImportError:
 
 # ── Config ────────────────────────────────────────────────────
 GROQ_URL        = "https://api.groq.com/openai/v1/chat/completions"
-GROQ_MODEL_MAIN = "llama-3.3-70b-versatile"
+GROQ_MODEL_MAIN = "llama-3.1-8b-instant"
 GROQ_MODEL_FAST = "llama-3.1-8b-instant"
 
 # Invidious public instance — no API key, no scraping
